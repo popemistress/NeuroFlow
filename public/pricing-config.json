@@ -1,0 +1,134 @@
+{
+  "app": {
+    "name": "NeuroFlow AI Image Studio",
+    "currency": "USD",
+    "creditValue": {
+      "perCreditCostToApp": 0.001,
+      "creditsPerDollar": 1000
+    },
+    "dailyFreeCredits": 15,
+    "freeTier": {
+      "name": "Free",
+      "dailyCredits": 15,
+      "monthlyCredits": 450,
+      "price": 0,
+      "costToApp": 0.45,
+      "features": [
+        "15 free credits per day",
+        "Standard image generation",
+        "3 art styles available",
+        "Basic support"
+      ],
+      "upgradePrompt": "Upgrade to Pro for higher limits and priority access!"
+    }
+  },
+  "paidPlans": [
+    {
+      "id": "pro",
+      "name": "Pro",
+      "price": 4.99,
+      "creditsIncluded": 500,
+      "monthlyCostToApp": 0.50,
+      "grossProfit": 4.49,
+      "profitMargin": 90,
+      "targetUser": "Regular users",
+      "features": [
+        "500 credits per month",
+        "Priority generation queue",
+        "All art styles",
+        "Email support"
+      ],
+      "recommended": true
+    },
+    {
+      "id": "creator",
+      "name": "Creator",
+      "price": 9.99,
+      "creditsIncluded": 2000,
+      "monthlyCostToApp": 2.00,
+      "grossProfit": 7.99,
+      "profitMargin": 80,
+      "targetUser": "Heavy users",
+      "features": [
+        "2,000 credits per month",
+        "All image models & styles",
+        "Faster generation speed",
+        "Commercial use license"
+      ]
+    },
+    {
+      "id": "business",
+      "name": "Business",
+      "price": 19.99,
+      "creditsIncluded": 5000,
+      "monthlyCostToApp": 5.00,
+      "grossProfit": 14.99,
+      "profitMargin": 75,
+      "targetUser": "Professionals",
+      "features": [
+        "5,000 credits per month",
+        "Unlimited project storage",
+        "Priority support",
+        "API access"
+      ]
+    }
+  ],
+  "addons": [
+    {
+      "id": "credit_pack_pro",
+      "name": "Pro Pack - 500 Credits",
+      "price": 4.99,
+      "credits": 500,
+      "costToApp": 0.50,
+      "grossProfit": 4.49,
+      "profitMargin": 90,
+      "notes": "Perfect for regular users.",
+      "popular": true,
+      "targetUser": "Regular users"
+    },
+    {
+      "id": "credit_pack_creator",
+      "name": "Creator Pack - 2,000 Credits",
+      "price": 9.99,
+      "credits": 2000,
+      "costToApp": 2.00,
+      "grossProfit": 7.99,
+      "profitMargin": 80,
+      "notes": "Best for heavy users.",
+      "popular": false,
+      "targetUser": "Heavy users"
+    },
+    {
+      "id": "credit_pack_business",
+      "name": "Business Pack - 5,000 Credits",
+      "price": 19.99,
+      "credits": 5000,
+      "costToApp": 5.00,
+      "grossProfit": 14.99,
+      "profitMargin": 75,
+      "notes": "For professionals.",
+      "popular": false,
+      "targetUser": "Professionals"
+    }
+  ],
+  "economics": {
+    "expectedDailyCost": {
+      "50_active_users": {
+        "freeTier": 1.25,
+        "proTier": 0.83,
+        "creatorTier": 3.33,
+        "businessTier": 8.33
+      }
+    },
+    "profitMargins": {
+      "pro": 90,
+      "creator": 80,
+      "business": 75
+    }
+  },
+  "notifications": {
+    "lowCreditWarning": "You are running low on credits! Purchase more or upgrade your plan.",
+    "dailyResetNotice": "Your free daily credits have been reset.",
+    "purchaseSuccess": "Your credits have been added successfully!"
+  }
+}

@@ -1,0 +1,188 @@
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { ArrowRight, CheckCircle, FileText, Lightbulb, Home, Check, DoorClosed, Search, Cog, Archive, Calendar, Smile, Phone, MapPin, Globe, Wrench, Languages, Book, NotebookText, FastForward, Repeat } from 'lucide-react';
+import { BrainCircuit } from 'lucide-react';
+
+
+export default function LandingPage() {
+  return (
+    <div className="flex min-h-screen flex-col bg-background font-body text-foreground">
+      {/* Header */}
+      <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-sm">
+        <div className="container mx-auto flex h-20 items-center justify-between px-4">
+          <div className="flex items-center gap-2">
+            <BrainCircuit className="h-8 w-8 text-primary" />
+            <span className="font-headline text-xl font-bold">
+              Neuro Academy
+            </span>
+          </div>
+          <div className="flex items-center gap-3">
+            <Button variant="outline" asChild>
+              <Link href="/auth/login">Login</Link>
+            </Button>
+            <Button asChild>
+              <Link href="/auth/register">Register</Link>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1">
+        {/* Hero Section */}
+        <section className="relative py-20 text-center md:py-32">
+           <div
+            aria-hidden="true"
+            className="absolute inset-0 top-0 z-0 h-full w-full bg-background [mask-image:radial-gradient(100%_100%_at_top,white,transparent)]"
+          ></div>
+          <div className="container relative z-10 mx-auto px-4">
+            <h1 className="bg-gradient-to-r from-primary via-accent to-primary bg-clip-text font-headline text-4xl font-extrabold tracking-tight text-transparent sm:text-5xl md:text-6xl">
+              The Neuro Academy
+            </h1>
+            <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground md:text-xl">
+              Your Guide to a Powerful Memory. Unlock Your Brain&apos;s Potential.
+            </p>
+            <div className="mt-10">
+              <Button size="lg" asChild>
+                <Link href="/dashboard">Begin Your Transformation</Link>
+              </Button>
+            </div>
+          </div>
+        </section>
+
+        {/* Core Principles */}
+        <section className="py-16 bg-secondary">
+          <div className="container mx-auto px-4">
+            <h2 className="text-3xl font-bold text-center mb-12 font-headline text-primary">The Core Principles: How It Works</h2>
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
+              <div className="flex flex-col items-center">
+                <FileText className="w-12 h-12 text-accent mb-4"/>
+                <h3 className="font-headline text-xl font-semibold">Information + Images</h3>
+                <p className="text-muted-foreground mt-2">Convert any abstract piece of information into a concrete, dual image.</p>
+              </div>
+              <div className="flex flex-col items-center">
+                <Lightbulb className="w-12 h-12 text-accent mb-4"/>
+                <h3 className="font-headline text-xl font-semibold">Images + Connections</h3>
+                <p className="text-muted-foreground mt-2">Create a memorable story or visual link. Your brain remembers stories better than facts.</p>
+              </div>
+              <div className="flex flex-col items-center">
+                <Home className="w-12 h-12 text-accent mb-4"/>
+                <h3 className="font-headline text-xl font-semibold">Connections + Storage</h3>
+                <p className="text-muted-foreground mt-2">Place connected images in a pre-memorized mental location—your &quot;Memory Palace&quot;.</p>
+              </div>
+              <div className="flex flex-col items-center">
+                <CheckCircle className="w-12 h-12 text-accent mb-4"/>
+                <h3 className="font-headline text-xl font-semibold">Review Permanence</h3>
+                <p className="text-muted-foreground mt-2">Use specific repetition techniques to move information to long-term memory.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+        
+        {/* Building Your Memory Palace */}
+        <section className="py-16">
+            <div className="container mx-auto px-4">
+                <h2 className="text-3xl font-bold text-center mb-12 font-headline">Building Your Memory Palace: The 4-Level System</h2>
+                 <div className="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
+                    <div className="flex flex-col items-center">
+                        <DoorClosed className="w-12 h-12 text-accent mb-4"/>
+                        <h3 className="font-headline text-xl font-semibold">Level 1: The Entry Point</h3>
+                        <p className="text-muted-foreground mt-2">Your Front Door. The main entrance to your system.</p>
+                    </div>
+                    <div className="flex flex-col items-center">
+                        <Search className="w-12 h-12 text-accent mb-4"/>
+                        <h3 className="font-headline text-xl font-semibold">Main Categories</h3>
+                        <p className="text-muted-foreground mt-2">4 Parts of the Door (e.g., Number Plate, Porthole, Handle, Lock). Each part is a 'filing cabinet'.</p>
+                    </div>
+                    <div className="flex flex-col items-center">
+                        <Cog className="w-12 h-12 text-accent mb-4"/>
+                        <h3 className="font-headline text-xl font-semibold">Sub-Categories</h3>
+                        <p className="text-muted-foreground mt-2">5 Objects per Part. A sequence of random, memorable objects is linked to each door part.</p>
+                    </div>
+                    <div className="flex flex-col items-center">
+                        <Archive className="w-12 h-12 text-accent mb-4"/>
+                        <h3 className="font-headline text-xl font-semibold">Storage Slots</h3>
+                        <p className="text-muted-foreground mt-2">5 Parts per Object. Each object has distinct parts for detailed information.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {/* What You Can Memorize */}
+        <section className="py-16 bg-secondary">
+          <div className="container mx-auto px-4">
+            <h2 className="text-3xl font-bold text-center mb-12 font-headline text-primary">What You Can Memorize: 25+ Information Types</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-8 gap-8 text-center">
+              <div className="flex flex-col items-center"><Calendar className="w-10 h-10 mb-2"/><span>Schedules & Dates</span></div>
+              <div className="flex flex-col items-center"><Smile className="w-10 h-10 mb-2"/><span>Faces & Names</span></div>
+              <div className="flex flex-col items-center"><Phone className="w-10 h-10 mb-2"/><span>Phone Numbers</span></div>
+              <div className="flex flex-col items-center"><MapPin className="w-10 h-10 mb-2"/><span>Addresses</span></div>
+              <div className="flex flex-col items-center"><Globe className="w-10 h-10 mb-2"/><span>Geographic Lists</span></div>
+              <div className="flex flex-col items-center"><Wrench className="w-10 h-10 mb-2"/><span>Technical Terms</span></div>
+              <div className="flex flex-col items-center"><Languages className="w-10 h-10 mb-2"/><span>Foreign Languages</span></div>
+              <div className="flex flex-col items-center"><Book className="w-10 h-10 mb-2"/><span>Anecdotes</span></div>
+            </div>
+          </div>
+        </section>
+        
+        {/* Core Training Techniques */}
+        <section className="py-20 sm:py-24">
+            <div className="container mx-auto px-4">
+                 <div className="mx-auto mb-16 max-w-2xl text-center">
+                    <h2 className="font-headline text-3xl font-bold tracking-tight md:text-4xl">
+                        Core Training Techniques
+                    </h2>
+                </div>
+
+                <div className="grid gap-8 md:grid-cols-3">
+                    <Card className="hover:shadow-lg transition-shadow text-center">
+                        <CardHeader>
+                            <FastForward className="mx-auto w-10 h-10 text-primary mb-4" />
+                            <CardTitle className="font-headline">Quick Image Scrolling</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <p className="font-semibold">Purpose: Rapidly refresh the visual connections.</p>
+                            <p className="text-muted-foreground">How: Mentally 'scroll' through your images at high speed without saying their names.</p>
+                        </CardContent>
+                    </Card>
+                     <Card className="hover:shadow-lg transition-shadow text-center">
+                        <CardHeader>
+                            <Search className="mx-auto w-10 h-10 text-primary mb-4" />
+                            <CardTitle className="font-headline">Full Decoding</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                             <p className="font-semibold">Purpose: Strengthen the link between the image and its meaning.</p>
+                             <p className="text-muted-foreground">How: Look at your mental image and say the full piece of information out loud.</p>
+                        </CardContent>
+                    </Card>
+                     <Card className="hover:shadow-lg transition-shadow text-center">
+                        <CardHeader>
+                             <Repeat className="mx-auto w-10 h-10 text-primary mb-4" />
+                            <CardTitle className="font-headline">Number/Symbol Reinforcement</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                             <p className="font-semibold">Purpose: Build automatic, reflexive recall for codes.</p>
+                             <p className="text-muted-foreground">How: See the image, mentally draw the number behind it, and say the number.</p>
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        </section>
+
+      </main>
+
+      {/* Footer */}
+      <footer className="bg-secondary py-8">
+        <div className="container mx-auto px-4 text-center text-muted-foreground">
+            <p>&copy; {new Date().getFullYear()} Neuro Academy. All Rights Reserved.</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
