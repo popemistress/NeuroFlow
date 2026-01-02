@@ -13203,3 +13203,36 @@
 2026-01-02T04:54:17:   path: '//lrt'
 2026-01-02T04:54:17: }
 2026-01-02T04:54:29:  ⨯ [ReferenceError: returnNaN is not defined] { digest: '2374208517' }
+2026-01-02T05:19:06:  ⨯ Error [InvariantError]: Invariant: Expected clientReferenceManifest to be defined. This is a bug in Next.js.
+2026-01-02T05:19:06:     at k (.next/server/app/(main)/page.js:1:4796)
+2026-01-02T05:19:06:     at m (.next/server/app/(main)/page.js:1:7427)
+2026-01-02T05:19:06:     at o (.next/server/app/(main)/page.js:2:1779)
+2026-01-02T05:19:06:     at responseGenerator (.next/server/app/(main)/page.js:2:1917)
+2026-01-02T05:19:06:  ⨯ Error [InvariantError]: Invariant: Expected clientReferenceManifest to be defined. This is a bug in Next.js.
+2026-01-02T05:19:06:     at k (.next/server/app/(main)/page.js:1:4796)
+2026-01-02T05:19:06:     at m (.next/server/app/(main)/page.js:1:7427)
+2026-01-02T05:19:06:     at o (.next/server/app/(main)/page.js:2:1779)
+2026-01-02T05:19:06:     at responseGenerator (.next/server/app/(main)/page.js:2:1917)
+2026-01-02T05:19:06:  ⨯ [Error: NEXT_REDIRECT] { digest: '8292404' }
+2026-01-02T05:19:07:  ⨯ [ReferenceError: returnNaN is not defined] { digest: '1944881125' }
+2026-01-02T05:19:07:  ⨯ [ReferenceError: returnNaN is not defined] { digest: '2778462359' }
+2026-01-02T05:19:19:  ⨯ [ReferenceError: returnNaN is not defined] { digest: '234503392' }
+2026-01-02T05:19:20:  ⨯ [ReferenceError: returnNaN is not defined] { digest: '2778462359' }
+2026-01-02T05:19:20: [Error: EACCES: permission denied, open '/dev/lrt'] {
+2026-01-02T05:19:20:   errno: -13,
+2026-01-02T05:19:20:   code: 'EACCES',
+2026-01-02T05:19:20:   syscall: 'open',
+2026-01-02T05:19:20:   path: '/dev/lrt'
+2026-01-02T05:19:20: }
+2026-01-02T05:19:20: [Error: EACCES: permission denied, open '/dev/lrt'] {
+2026-01-02T05:19:20:   errno: -13,
+2026-01-02T05:19:20:   code: 'EACCES',
+2026-01-02T05:19:20:   syscall: 'open',
+2026-01-02T05:19:20:   path: '/dev/lrt'
+2026-01-02T05:19:20: }
+2026-01-02T05:19:20:  ⨯ uncaughtException:  [Error: EACCES: permission denied, open '/dev/lrt'] {
+2026-01-02T05:19:20:   errno: -13,
+2026-01-02T05:19:20:   code: 'EACCES',
+2026-01-02T05:19:20:   syscall: 'open',
+2026-01-02T05:19:20:   path: '/dev/lrt'
+2026-01-02T05:19:20: }
