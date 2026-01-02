@@ -59,3 +59,8 @@ out/
 
 # tooling/editor caches
 .windsurf-server/
+
+# env files
+.env
+.env.local
+.env.*.local
