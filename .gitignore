@@ -45,3 +45,17 @@ firebase-debug.log
 firestore-debug.log.windsurf-server/
 
 .windsurf-server/
+# dependencies
+node_modules/
+
+# Next.js build output & cache
+.next/
+out/
+
+# env files
+.env
+.env.local
+.env.*.local
+
+# tooling/editor caches
+.windsurf-server/
