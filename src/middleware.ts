@@ -5,9 +5,19 @@ import { getToken } from 'next-auth/jwt';
 /**
  * Middleware for protecting routes
  * Runs before every request to check authentication
+ * 
+ * Set AUTH_DISABLED=true in .env.local to bypass all auth checks.
  */
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // ── Auth bypass for local development ONLY ──
+  // This guard is intentionally restricted to NODE_ENV=development.
+  // Even if AUTH_DISABLED=true is accidentally set in production,
+  // auth enforcement will remain active.
+  if (process.env.AUTH_DISABLED === 'true' && process.env.NODE_ENV === 'development') {
+    return NextResponse.next();
+  }
 
   // Define protected routes that require authentication
   const protectedRoutes = [
@@ -33,17 +43,17 @@ export async function middleware(request: NextRequest) {
   ];
 
   // Check if current path is protected
-  const isProtectedRoute = protectedRoutes.some(route => 
+  const isProtectedRoute = protectedRoutes.some(route =>
     pathname.startsWith(route)
   );
 
   // Check if current path is public
-  const isPublicRoute = publicRoutes.some(route => 
+  const isPublicRoute = publicRoutes.some(route =>
     pathname === route || pathname.startsWith('/api/auth')
   );
 
   // Check if current path is admin route (but not setup page)
-  const isAdminRoute = adminRoutes.some(route => 
+  const isAdminRoute = adminRoutes.some(route =>
     pathname.startsWith(route)
   ) && !isPublicRoute;
 
@@ -53,17 +63,29 @@ export async function middleware(request: NextRequest) {
     secret: process.env.NEXTAUTH_SECRET,
   });
 
+  /**
+   * Validate a callbackUrl to prevent open redirect.
+   * Only accept paths that start with '/' and do not begin with '//'.
+   * This ensures the redirect stays on the same origin.
+   */
+  function safeCallbackUrl(url: string): string {
+    if (url && url.startsWith('/') && !url.startsWith('//')) {
+      return url;
+    }
+    return '/manual'; // Fallback to a safe default
+  }
+
   // Redirect to login if accessing protected route without authentication
   if (isProtectedRoute && !token) {
     const loginUrl = new URL('/auth/login', request.url);
-    loginUrl.searchParams.set('callbackUrl', pathname);
+    loginUrl.searchParams.set('callbackUrl', safeCallbackUrl(pathname));
     return NextResponse.redirect(loginUrl);
   }
 
   // Redirect to login if accessing admin route without authentication
   if (isAdminRoute && !token) {
     const loginUrl = new URL('/auth/login', request.url);
-    loginUrl.searchParams.set('callbackUrl', pathname);
+    loginUrl.searchParams.set('callbackUrl', safeCallbackUrl(pathname));
     return NextResponse.redirect(loginUrl);
   }
 

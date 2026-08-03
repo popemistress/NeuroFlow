@@ -143,7 +143,7 @@ export async function PATCH(
 
     // Update password (only for credentials provider)
     if (password && typeof password === 'string' && password.length >= 8) {
-      const hashedPassword = await bcrypt.hash(password, 10);
+      const hashedPassword = await bcrypt.hash(password, 12); // Match cost factor used in auth.ts
       updateFields.password = hashedPassword;
     }
 

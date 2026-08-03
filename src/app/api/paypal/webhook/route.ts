@@ -25,9 +25,20 @@ export async function POST(req: NextRequest) {
       headers[key] = value;
     });
 
-    // Verify webhook signature (recommended for production)
+    // Verify webhook signature
+    // PAYPAL_WEBHOOK_ID must be set in production. If absent in dev, we warn and skip.
     const webhookId = process.env.PAYPAL_WEBHOOK_ID;
-    if (webhookId) {
+    if (!webhookId) {
+      if (process.env.NODE_ENV === 'production') {
+        console.error('PAYPAL_WEBHOOK_ID is not configured. Rejecting unverified webhook.');
+        return NextResponse.json(
+          { error: 'Webhook verification not configured' },
+          { status: 500 }
+        );
+      } else {
+        console.warn('[dev] PAYPAL_WEBHOOK_ID not set — skipping signature verification.');
+      }
+    } else {
       const isValid = await verifyWebhookSignature(webhookId, headers, body);
       if (!isValid) {
         console.error('Invalid webhook signature');

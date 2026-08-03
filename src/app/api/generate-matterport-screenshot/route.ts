@@ -2,17 +2,60 @@ import { NextRequest, NextResponse } from 'next/server';
 import puppeteer from 'puppeteer';
 import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
+import { getServerSessionSafe } from '@/lib/get-session';
+import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 
 export const maxDuration = 300; // 5 minutes for Vercel/serverless
 export const dynamic = 'force-dynamic';
 
+// Strict allowlist of accepted Matterport hostnames
+const ALLOWED_MATTERPORT_HOSTS = new Set([
+  'my.matterport.com',
+  'cdn-2.matterport.com',
+]);
+
+/**
+ * Sanitize an arbitrary string to a safe filesystem name.
+ * Keeps only alphanumerics and hyphens; strips dots and slashes.
+ */
+function sanitizeFilename(name: string): string {
+  return name.replace(/[^a-zA-Z0-9-]/g, '').slice(0, 64);
+}
+
 export async function POST(request: NextRequest) {
+  // Auth guard — must be signed in to trigger Puppeteer
+  const session = await getServerSessionSafe(authOptions);
+  if (!session?.user?.email) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const { matterportUrl, palaceId } = await request.json();
 
-    if (!matterportUrl) {
+    if (!matterportUrl || typeof matterportUrl !== 'string') {
       return NextResponse.json(
         { error: 'Matterport URL is required' },
+        { status: 400 }
+      );
+    }
+
+    // SSRF guard — validate the URL is a legitimate Matterport domain
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(matterportUrl);
+    } catch {
+      return NextResponse.json(
+        { error: 'Invalid Matterport URL' },
+        { status: 400 }
+      );
+    }
+
+    if (
+      parsedUrl.protocol !== 'https:' ||
+      !ALLOWED_MATTERPORT_HOSTS.has(parsedUrl.hostname)
+    ) {
+      return NextResponse.json(
+        { error: 'Invalid Matterport URL' },
         { status: 400 }
       );
     }
@@ -27,16 +70,16 @@ export async function POST(request: NextRequest) {
     }
 
     const modelId = modelIdMatch[1];
+
+    // Sanitize palaceId to prevent path traversal
+    const safePalaceId = palaceId ? sanitizeFilename(String(palaceId)) : '';
+    const screenshotBase = safePalaceId || sanitizeFilename(modelId);
     const screenshotDir = path.join(process.cwd(), 'public', 'matterport-screenshots');
-    const screenshotFilename = `${palaceId || modelId}-${Date.now()}.png`;
+    const screenshotFilename = `${screenshotBase}-${Date.now()}.png`;
     const screenshotPath = path.join(screenshotDir, screenshotFilename);
 
     // Ensure directory exists
-    try {
-      await mkdir(screenshotDir, { recursive: true });
-    } catch (err) {
-      // Directory might already exist
-    }
+    await mkdir(screenshotDir, { recursive: true });
 
     // Launch Puppeteer
     const browser = await puppeteer.launch({
@@ -92,3 +135,4 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
