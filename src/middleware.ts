@@ -43,6 +43,14 @@ function buildCsp(nonce: string): string {
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Handled here rather than in app/(main)/page.tsx: a page whose only job
+  // is calling redirect() gets statically optimized away by Next.js, which
+  // then fails to emit that route's client-reference-manifest and crashes
+  // with a clientReferenceManifest InvariantError in production.
+  if (pathname === '/') {
+    return NextResponse.redirect(new URL('/dashboard', request.url));
+  }
+
   const nonce = crypto.randomUUID().replace(/-/g, '');
   const csp = buildCsp(nonce);
   const requestHeaders = new Headers(request.headers);
