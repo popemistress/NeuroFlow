@@ -6,6 +6,7 @@ import {
   updateMembershipStatus,
   getUserBySubscriptionId,
 } from '@/lib/membership';
+import { claimPaymentOrder } from '@/lib/payment-idempotency';
 
 /**
  * PayPal Webhook Handler
@@ -61,11 +62,22 @@ export async function POST(req: NextRequest) {
         const { userId, planId } = customData;
 
         if (userId && planId) {
-          await createMembership(userId, planId, 'subscription', {
-            subscriptionId: subscription.id,
-            amount: parseFloat(subscription.billing_info.last_payment.amount.value),
-            currency: subscription.billing_info.last_payment.amount.currency_code,
+          // Webhook deliveries can be retried by PayPal — claim the
+          // subscription id + event type before granting anything so a
+          // retried ACTIVATED event never re-creates the membership.
+          const claimed = await claimPaymentOrder(`sub-activated-${subscription.id}`, {
+            userId,
+            type: 'membership',
+            amount: parseFloat(subscription.billing_info?.last_payment?.amount?.value || '0'),
+            currency: subscription.billing_info?.last_payment?.amount?.currency_code || 'USD',
           });
+          if (claimed) {
+            await createMembership(userId, planId, 'subscription', {
+              subscriptionId: subscription.id,
+              amount: parseFloat(subscription.billing_info.last_payment.amount.value),
+              currency: subscription.billing_info.last_payment.amount.currency_code,
+            });
+          }
         }
         break;
       }
@@ -78,11 +90,21 @@ export async function POST(req: NextRequest) {
         if (billingAgreementId) {
           const user = await getUserBySubscriptionId(billingAgreementId);
           if (user) {
-            await renewMembership(user._id!.toString(), {
-              orderId: sale.id,
+            // Claim this specific sale id so a retried webhook delivery
+            // can't renew the same billing cycle twice.
+            const claimed = await claimPaymentOrder(`sale-${sale.id}`, {
+              userId: user._id!.toString(),
+              type: 'membership',
               amount: parseFloat(sale.amount.total),
               currency: sale.amount.currency,
             });
+            if (claimed) {
+              await renewMembership(user._id!.toString(), {
+                orderId: sale.id,
+                amount: parseFloat(sale.amount.total),
+                currency: sale.amount.currency,
+              });
+            }
           }
         }
         break;

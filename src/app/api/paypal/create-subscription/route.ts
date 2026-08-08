@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/app/api/auth/[...nextauth]/route';
+import { getServerSessionSafe } from '@/lib/get-session';
 import { MEMBERSHIP_PLANS, getAccessToken } from '@/lib/paypal';
 
 /**
@@ -14,7 +13,7 @@ import { MEMBERSHIP_PLANS, getAccessToken } from '@/lib/paypal';
 export async function POST(req: NextRequest) {
   try {
     // Check authentication
-    const session = await getServerSession(authOptions);
+    const session = await getServerSessionSafe();
     if (!session?.user) {
       return NextResponse.json(
         { error: 'Unauthorized. Please sign in.' },

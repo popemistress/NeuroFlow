@@ -253,9 +253,9 @@ function RankBackgroundAnimation({ rank }: { rank: RankTier }) {
 function getRankIcon(tier: number) {
   const iconClass = "w-16 h-16 text-white";
   
-  if (tier >= 12) return <Crown className={iconClass} />;
-  if (tier >= 9) return <Brain className={iconClass} />;
-  if (tier >= 5) return <Zap className={iconClass} />;
+  if (tier >= 12) {return <Crown className={iconClass} />;}
+  if (tier >= 9) {return <Brain className={iconClass} />;}
+  if (tier >= 5) {return <Zap className={iconClass} />;}
   return <Trophy className={iconClass} />;
 }
 

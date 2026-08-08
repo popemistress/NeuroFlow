@@ -42,13 +42,13 @@ export type RankName = keyof typeof RANK_THRESHOLDS;
  * Determine rank based on high score
  */
 export function getRank(highScore: number): RankName {
-  if (highScore >= RANK_THRESHOLDS.GRANDMASTER) return 'GRANDMASTER';
-  if (highScore >= RANK_THRESHOLDS.MASTER) return 'MASTER';
-  if (highScore >= RANK_THRESHOLDS.DIAMOND) return 'DIAMOND';
-  if (highScore >= RANK_THRESHOLDS.PLATINUM) return 'PLATINUM';
-  if (highScore >= RANK_THRESHOLDS.GOLD) return 'GOLD';
-  if (highScore >= RANK_THRESHOLDS.SILVER) return 'SILVER';
-  if (highScore >= RANK_THRESHOLDS.BRONZE) return 'BRONZE';
+  if (highScore >= RANK_THRESHOLDS.GRANDMASTER) {return 'GRANDMASTER';}
+  if (highScore >= RANK_THRESHOLDS.MASTER) {return 'MASTER';}
+  if (highScore >= RANK_THRESHOLDS.DIAMOND) {return 'DIAMOND';}
+  if (highScore >= RANK_THRESHOLDS.PLATINUM) {return 'PLATINUM';}
+  if (highScore >= RANK_THRESHOLDS.GOLD) {return 'GOLD';}
+  if (highScore >= RANK_THRESHOLDS.SILVER) {return 'SILVER';}
+  if (highScore >= RANK_THRESHOLDS.BRONZE) {return 'BRONZE';}
   return 'NOVICE';
 }
 
@@ -93,7 +93,7 @@ export function calculatePercentile(
   playerStreak: number,
   allStreaksAtRank: number[]
 ): number {
-  if (allStreaksAtRank.length === 0) return 100;
+  if (allStreaksAtRank.length === 0) {return 100;}
   
   const belowPlayer = allStreaksAtRank.filter(s => s < playerStreak).length;
   const percentile = (belowPlayer / allStreaksAtRank.length) * 100;
@@ -211,25 +211,25 @@ export function checkAchievements(stats: PlayerStats): string[] {
   const achievements: string[] = [];
 
   // Streak achievements
-  if (stats.longestStreak >= 50) achievements.push('🔥 Streak Master: 50+ streak!');
-  else if (stats.longestStreak >= 30) achievements.push('🔥 On Fire: 30+ streak!');
-  else if (stats.longestStreak >= 20) achievements.push('🔥 Hot Streak: 20+ streak!');
-  else if (stats.longestStreak >= 10) achievements.push('🔥 Streak Started: 10+ streak!');
+  if (stats.longestStreak >= 50) {achievements.push('🔥 Streak Master: 50+ streak!');}
+  else if (stats.longestStreak >= 30) {achievements.push('🔥 On Fire: 30+ streak!');}
+  else if (stats.longestStreak >= 20) {achievements.push('🔥 Hot Streak: 20+ streak!');}
+  else if (stats.longestStreak >= 10) {achievements.push('🔥 Streak Started: 10+ streak!');}
 
   // Score achievements
-  if (stats.highScore >= 5000) achievements.push('💯 Score Legend: 5000+ points!');
-  else if (stats.highScore >= 3000) achievements.push('💯 High Scorer: 3000+ points!');
-  else if (stats.highScore >= 1000) achievements.push('💯 Thousand Club: 1000+ points!');
+  if (stats.highScore >= 5000) {achievements.push('💯 Score Legend: 5000+ points!');}
+  else if (stats.highScore >= 3000) {achievements.push('💯 High Scorer: 3000+ points!');}
+  else if (stats.highScore >= 1000) {achievements.push('💯 Thousand Club: 1000+ points!');}
 
   // Games played achievements
-  if (stats.gamesPlayed >= 100) achievements.push('🎮 Dedicated: 100+ games!');
-  else if (stats.gamesPlayed >= 50) achievements.push('🎮 Committed: 50+ games!');
-  else if (stats.gamesPlayed >= 10) achievements.push('🎮 Getting Started: 10+ games!');
+  if (stats.gamesPlayed >= 100) {achievements.push('🎮 Dedicated: 100+ games!');}
+  else if (stats.gamesPlayed >= 50) {achievements.push('🎮 Committed: 50+ games!');}
+  else if (stats.gamesPlayed >= 10) {achievements.push('🎮 Getting Started: 10+ games!');}
 
   // Rank achievements
-  if (stats.rank === 'GRANDMASTER') achievements.push('👑 Grandmaster Achieved!');
-  else if (stats.rank === 'MASTER') achievements.push('👑 Master Rank!');
-  else if (stats.rank === 'DIAMOND') achievements.push('💎 Diamond Rank!');
+  if (stats.rank === 'GRANDMASTER') {achievements.push('👑 Grandmaster Achieved!');}
+  else if (stats.rank === 'MASTER') {achievements.push('👑 Master Rank!');}
+  else if (stats.rank === 'DIAMOND') {achievements.push('💎 Diamond Rank!');}
 
   return achievements;
 }

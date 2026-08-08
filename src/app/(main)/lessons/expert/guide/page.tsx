@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Sparkles, Brain, LinkIcon, Archive, Repeat } from 'lucide-react';
+import { LessonCompleteButton } from '@/components/lessons/lesson-complete-button';
 
 const lessons = Array.from({ length: 11 }, (_, i) => 13 + i);
 
@@ -17,39 +18,39 @@ export default function LessonGuideExpertPage() {
         <div className="flex flex-col md:flex-row gap-8">
           {/* Vertical Navigation */}
           <aside className="w-full md:w-48 md:sticky top-20 self-start">
-             <div className="border-l-2 border-primary pl-4">
-                <h3 className="font-headline font-bold text-lg text-primary mb-4">Lessons</h3>
-                <nav>
-                    <ul className="space-y-3">
-                        <li key="overview">
-                            <Link
-                            href={`#overview`}
-                            className="block text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-                            >
-                            Overview
-                            </Link>
-                        </li>
-                        <li key="intro">
-                            <Link
-                            href={`#lesson-${lessons[0]}`}
-                            className="block text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-                            >
-                            Introduction
-                            </Link>
-                        </li>
-                        {lessons.map(lessonNum => (
-                        <li key={lessonNum}>
-                            <Link
-                            href={`#lesson-${lessonNum}`}
-                            className="block text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-                            >
-                            Lesson {lessonNum}
-                            </Link>
-                        </li>
-                        ))}
-                    </ul>
-                </nav>
-             </div>
+            <div className="border-l-2 border-primary pl-4">
+              <h3 className="font-headline font-bold text-lg text-primary mb-4">Lessons</h3>
+              <nav>
+                <ul className="space-y-3">
+                  <li key="overview">
+                    <Link
+                      href={`#overview`}
+                      className="block text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+                    >
+                      Overview
+                    </Link>
+                  </li>
+                  <li key="intro">
+                    <Link
+                      href={`#lesson-${lessons[0]}`}
+                      className="block text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+                    >
+                      Introduction
+                    </Link>
+                  </li>
+                  {lessons.map(lessonNum => (
+                    <li key={lessonNum}>
+                      <Link
+                        href={`#lesson-${lessonNum}`}
+                        className="block text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+                      >
+                        Lesson {lessonNum}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
           </aside>
 
           {/* Main Content */}
@@ -68,7 +69,7 @@ export default function LessonGuideExpertPage() {
                   animate={{ x: [0, 100, 0], y: [0, -100, 0] }}
                   transition={{ duration: 25, repeat: Infinity, ease: "easeInOut" }}
                 />
-                
+
                 <div className="relative z-10">
                   <motion.h2
                     initial={{ opacity: 0, y: -20 }}
@@ -2174,9 +2175,9 @@ export default function LessonGuideExpertPage() {
                 </p>
                 <p>
                   We&apos;ll use the
-                  <strong>&quot;Mosaic Method&quot; technique</strong>, where you connect
-                  the base image of one name to a small part of the base image
-                  from the previous name.
+                  <strong>&quot;Link Method&quot; technique</strong>, where you connect
+                  the base image of one name to a part of the base image
+                  from the previous name, creating a chain.
                 </p>
                 <h5>
                   2.2.5. Rivers of South America: Amazon, Madeira, Atrato,
@@ -2210,7 +2211,7 @@ export default function LessonGuideExpertPage() {
                   </li>
                 </ul>
                 <p>
-                  Now, let&apos;s connect these bases using the &quot;Mosaic Method&quot;
+                  Now, let&apos;s connect these bases using the &quot;Link Method&quot;
                   technique. You&apos;ll link them in pairs, zooming in on a part
                   of the first image to attach the second one.
                 </p>
@@ -2668,7 +2669,7 @@ export default function LessonGuideExpertPage() {
                   <li>neck -&gt; Neck</li>
                 </ul>
                 <p>
-                  Connect them in a &quot;Mosaic Method&quot; chain:
+                  Connect them in a &quot;Link Method&quot; chain:
                   <strong>
                     Soil in a pot -&gt; red flag -&gt; book -&gt; garden bench -&gt;
                     yellow leaf -&gt; binoculars -&gt; mailbox -&gt; neck
@@ -2745,7 +2746,7 @@ export default function LessonGuideExpertPage() {
                   <li>shop -&gt; a shop</li>
                 </ul>
                 <p>
-                  Create a &quot;Mosaic Method&quot; chain:
+                  Create a &quot;Link Method&quot; chain:
                   <strong>
                     Pot -&gt; person -&gt; microphone -&gt; bandage -&gt; blackboard
                     -&gt; footprint -&gt; shop
@@ -3388,7 +3389,7 @@ export default function LessonGuideExpertPage() {
                 <p>
                   To save on support images, we can memorize this as one
                   information block. We&apos;ll use the
-                  <strong>&quot;Mosaic Method&quot; technique</strong> to connect the
+                  <strong>&quot;Link Method&quot; technique</strong> to connect the
                   images representing each person&apos;s last name.
                 </p>
                 <p>Create the Base Chain:</p>
@@ -3547,7 +3548,7 @@ export default function LessonGuideExpertPage() {
                 </ul>
                 <p>
                   Now, we connect the bases of these associations using the
-                  &quot;Mosaic Method&quot; technique.
+                  &quot;Link Method&quot; technique.
                 </p>
                 <p>
                   Fix the first base to the support image:
@@ -3895,7 +3896,7 @@ export default function LessonGuideExpertPage() {
                   </li>
                   <li>
                     As a Block: Connect the associations for each row together
-                    using the &quot;Mosaic Method&quot; technique, and then fix only the
+                    using the &quot;Link Method&quot; technique, and then fix only the
                     first association to a support image. This is more
                     efficient with support images.
                   </li>
@@ -4172,7 +4173,7 @@ export default function LessonGuideExpertPage() {
                 <h5>4.4.5. Pluto | 39.44 AU | 247.70 years</h5>
                 <p>
                   Support Image: &quot;Slate pencil&quot; (4.4.5)
-                </p>                
+                </p>
                 <p>Base: &quot;Pluto&quot; -&gt; the animated dog Pluto.</p>
                 <p>
                   Association: Connect a BiCycle (39), KiWi (44), TWeeD (247),
@@ -4458,7 +4459,7 @@ export default function LessonGuideExpertPage() {
                     Decode the waterfall info.
                   </strong>
                 </p>
-                <ol start="2">
+                <ol start={2}>
                   <li>
                     Practice Random Recall: Use the Alpha Codes section to test yourself
                     with random codes (e.g., 2.2.1) and practice finding the information in your memory
@@ -4484,6 +4485,10 @@ export default function LessonGuideExpertPage() {
                   keep expanding the power of your amazing memory. Well done!
                 </p>
               </section>
+
+              <div className="flex justify-center mt-16">
+                <LessonCompleteButton lessonSlug="expert" label="Your First Database" />
+              </div>
             </div>
           </main>
         </div>

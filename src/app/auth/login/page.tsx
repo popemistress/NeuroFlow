@@ -1,11 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { signIn } from 'next-auth/react';
+import { useState } from 'react';
+import { authClient } from '@/lib/auth-client';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import Script from 'next/script';
-import Head from 'next/head';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,14 +11,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { BrainCircuit, Mail, Lock, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ThemeToggle } from '@/components/theme-toggle';
-
-// Declare gapi for TypeScript
-declare global {
-  interface Window {
-    gapi: any;
-    onSignIn: (googleUser: any) => void;
-  }
-}
 
 /**
  * Login Page Component
@@ -42,21 +32,6 @@ export default function LoginPage() {
   // Get callback URL from query params or default to memory primer
   const callbackUrl = searchParams.get('callbackUrl') || '/manual';
 
-  // Initialize Google Sign-In
-  useEffect(() => {
-    // Define the onSignIn callback globally
-    window.onSignIn = (googleUser: any) => {
-      const profile = googleUser.getBasicProfile();
-      console.log('ID: ' + profile.getId());
-      console.log('Name: ' + profile.getName());
-      console.log('Image URL: ' + profile.getImageUrl());
-      console.log('Email: ' + profile.getEmail());
-      
-      // Use NextAuth to handle the Google sign-in
-      handleGoogleSignIn();
-    };
-  }, []);
-
   /**
    * Handle email/password login
    */
@@ -65,16 +40,15 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      const result = await signIn('credentials', {
+      const { error } = await authClient.signIn.email({
         email: formData.email,
         password: formData.password,
-        redirect: false,
       });
 
-      if (result?.error) {
+      if (error) {
         toast({
           title: 'Login Failed',
-          description: result.error,
+          description: error.message || 'Invalid email or password',
           variant: 'destructive',
         });
       } else {
@@ -102,7 +76,7 @@ export default function LoginPage() {
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true);
     try {
-      await signIn('google', { callbackUrl });
+      await authClient.signIn.social({ provider: 'google', callbackURL: callbackUrl });
     } catch (error) {
       toast({
         title: 'Error',
@@ -115,13 +89,6 @@ export default function LoginPage() {
 
   return (
     <>
-      <Head>
-        <meta name="google-signin-client_id" content="631940320855-jbjafineev47a9le5di48ilggo1l5j6s.apps.googleusercontent.com" />
-      </Head>
-      <Script
-        src="https://apis.google.com/js/platform.js"
-        strategy="afterInteractive"
-      />
       <div className="flex min-h-screen items-center justify-center bg-background p-4">
         <div className="absolute top-4 right-4">
           <ThemeToggle />

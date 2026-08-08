@@ -2,29 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { grantAdminRole } from '@/lib/admin-auth';
 import { getDatabase } from '@/lib/mongodb';
 import { IUser, USERS_COLLECTION } from '@/models/User';
-
-// Simple in-memory brute-force protection for the setup key
-// 5 attempts per IP per 15 minutes, then locked until the window resets
-const setupAttempts = new Map<string, { count: number; resetAt: number }>();
-const MAX_SETUP_ATTEMPTS = 5;
-const SETUP_LOCKOUT_MS = 15 * 60 * 1000; // 15 minutes
-
-function checkSetupRateLimit(ip: string): { allowed: boolean } {
-  const now = Date.now();
-  const entry = setupAttempts.get(ip);
-
-  if (!entry || now > entry.resetAt) {
-    setupAttempts.set(ip, { count: 1, resetAt: now + SETUP_LOCKOUT_MS });
-    return { allowed: true };
-  }
-
-  if (entry.count >= MAX_SETUP_ATTEMPTS) {
-    return { allowed: false };
-  }
-
-  entry.count++;
-  return { allowed: true };
-}
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 
 /**
  * POST /api/admin/setup
@@ -34,12 +12,9 @@ function checkSetupRateLimit(ip: string): { allowed: boolean } {
 export async function POST(request: NextRequest) {
   try {
     // Rate-limit by IP to prevent setup-key brute force
-    const ip =
-      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-      request.headers.get('x-real-ip') ||
-      'unknown';
+    const ip = getClientIp(request);
 
-    const rl = checkSetupRateLimit(ip);
+    const rl = await checkRateLimit('admin-setup', ip, { max: 5, windowMs: 15 * 60 * 1000 });
     if (!rl.allowed) {
       return NextResponse.json(
         { error: 'Too many attempts. Try again later.' },

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSession } from 'next-auth/react';
+import { useSession } from '@/hooks/use-session';
 
 /**
  * Hook to check if the current user has admin access

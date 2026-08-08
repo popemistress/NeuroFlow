@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, RotateCcw, Trophy, Eye, EyeOff, Zap } from 'lucide-react';
 import Link from 'next/link';
-import { useSession } from 'next-auth/react';
+import { useSession } from '@/hooks/use-session';
 import { useColorBlindEngine } from '@/hooks/useColorBlindEngine';
 import confetti from 'canvas-confetti';
 
@@ -67,7 +67,7 @@ export default function ColorBlindPage() {
 
   // Play sound effects
   const playSound = (type: 'correct' | 'wrong') => {
-    if (!soundEnabled) return;
+    if (!soundEnabled) {return;}
     
     const audioFile = type === 'correct' 
       ? '/sounds/lvl completion.wav' 

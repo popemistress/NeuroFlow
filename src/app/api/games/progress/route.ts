@@ -1,7 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/app/api/auth/[...nextauth]/route';
+import { z } from 'zod';
+import { getServerSessionSafe } from '@/lib/get-session';
 import { getDatabase } from '@/lib/mongodb';
+import { parseBody } from '@/lib/api-validation';
+
+const ProgressSchema = z.object({
+  game: z.string().min(1).max(100),
+  level: z.number().int().min(0).max(10_000).optional(),
+  score: z.number().int().min(0).max(10_000_000).optional(),
+  round: z.number().int().min(0).max(10_000).optional(),
+  attempts: z.number().int().min(0).max(1_000_000).optional(),
+  streak: z.number().int().min(0).max(100_000).optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
+});
 
 /**
  * GET /api/games/progress?game=game-name
@@ -9,7 +20,7 @@ import { getDatabase } from '@/lib/mongodb';
  */
 export async function GET(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getServerSessionSafe();
     
     if (!session?.user?.email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -58,18 +69,15 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getServerSessionSafe();
     
     if (!session?.user?.email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const body = await request.json();
-    const { game, level, score, round, attempts, streak, data } = body;
-
-    if (!game) {
-      return NextResponse.json({ error: 'Game parameter is required' }, { status: 400 });
-    }
+    const parsed = await parseBody(request, ProgressSchema);
+    if ('response' in parsed) {return parsed.response;}
+    const { game, level, score, round, attempts, streak, data } = parsed.data;
 
     const db = await getDatabase();
     
@@ -80,12 +88,12 @@ export async function POST(request: NextRequest) {
     };
 
     // Only update fields that are provided
-    if (level !== undefined) updateData.level = level;
-    if (score !== undefined) updateData.score = score;
-    if (round !== undefined) updateData.round = round;
-    if (attempts !== undefined) updateData.attempts = attempts;
-    if (streak !== undefined) updateData.streak = streak;
-    if (data !== undefined) updateData.data = data;
+    if (level !== undefined) {updateData.level = level;}
+    if (score !== undefined) {updateData.score = score;}
+    if (round !== undefined) {updateData.round = round;}
+    if (attempts !== undefined) {updateData.attempts = attempts;}
+    if (streak !== undefined) {updateData.streak = streak;}
+    if (data !== undefined) {updateData.data = data;}
 
     await db.collection('game_progress').updateOne(
       {
@@ -114,7 +122,7 @@ export async function POST(request: NextRequest) {
  */
 export async function DELETE(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getServerSessionSafe();
     
     if (!session?.user?.email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

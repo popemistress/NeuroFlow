@@ -7,16 +7,16 @@ import { Header } from '@/components/layout/header';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { 
-  Brain, 
-  BookOpen, 
-  Lightbulb, 
-  Target, 
-  CheckCircle, 
-  Layers, 
-  Wrench, 
-  Link as LinkIcon, 
-  Database, 
+import {
+  Brain,
+  BookOpen,
+  Lightbulb,
+  Target,
+  CheckCircle,
+  Layers,
+  Wrench,
+  Link as LinkIcon,
+  Database,
   Lock,
   ChevronRight,
   Sparkles,
@@ -41,7 +41,7 @@ export default function ManualPage() {
   return (
     <div className="flex min-h-screen w-full flex-col">
       <Header title="Memory Primer" />
-      
+
       <main className="flex-1 relative overflow-hidden">
         {/* Animated Background */}
         <div className="absolute inset-0 bg-gradient-to-br from-background via-secondary/20 to-background">
@@ -59,7 +59,7 @@ export default function ManualPage() {
         </div>
 
         <div className="relative container mx-auto px-4 py-8 md:py-12 max-w-7xl">
-          
+
           {/* Hero Section */}
           <motion.div
             initial={{ opacity: 0, y: -50 }}
@@ -70,7 +70,7 @@ export default function ManualPage() {
               <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-accent/5 animate-pulse" />
               <CardContent className="p-4 md:p-6 relative z-10">
                 <div className="flex flex-col md:flex-row items-center gap-6">
-                  <motion.div 
+                  <motion.div
                     className="p-2 rounded-2xl bg-gradient-to-br from-primary to-accent shadow-lg"
                     whileHover={{ scale: 1.1, rotate: 5 }}
                     transition={{ type: "spring", stiffness: 300 }}
@@ -78,7 +78,7 @@ export default function ManualPage() {
                     <Brain className="h-8 w-8 text-white" />
                   </motion.div>
                   <div className="flex-1 text-center md:text-left">
-                    <motion.h1 
+                    <motion.h1
                       className="font-headline text-2xl md:text-3xl font-bold mb-2 bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent"
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
@@ -86,7 +86,7 @@ export default function ManualPage() {
                     >
                       The NeuroFlow System
                     </motion.h1>
-                    <motion.p 
+                    <motion.p
                       className="text-base md:text-lg text-muted-foreground flex items-center gap-2 justify-center md:justify-start"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
@@ -107,7 +107,7 @@ export default function ManualPage() {
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
-                
+
                 return (
                   <motion.div
                     key={tab.id}
@@ -117,11 +117,10 @@ export default function ManualPage() {
                     <Button
                       onClick={() => setActiveTab(tab.id)}
                       variant={isActive ? "default" : "outline"}
-                      className={`w-full h-auto py-4 px-3 flex flex-col items-center gap-2 relative overflow-hidden group transition-all duration-300 ${
-                        isActive 
-                          ? 'bg-gradient-to-br from-orange-600 to-orange-700 text-white border-0 shadow-lg' 
+                      className={`w-full h-auto py-4 px-3 flex flex-col items-center gap-2 relative overflow-hidden group transition-all duration-300 ${isActive
+                          ? 'bg-gradient-to-br from-orange-600 to-orange-700 text-white border-0 shadow-lg'
                           : 'hover:border-primary/50'
-                      }`}
+                        }`}
                     >
                       {isActive && (
                         <motion.div
@@ -162,7 +161,7 @@ export default function ManualPage() {
               <Card className="shadow-2xl border-primary/20 bg-background/95 backdrop-blur-sm">
                 <CardContent className="p-8 md:p-12">
                   <div className="prose prose-lg prose-invert prose-headings:font-headline prose-headings:text-primary prose-p:text-foreground/90 prose-strong:text-foreground prose-strong:font-semibold max-w-none space-y-4">
-                    
+
                     {activeTab === 'intro' && (
                       <motion.div
                         initial={{ opacity: 0, y: 20 }}
@@ -208,7 +207,7 @@ export default function ManualPage() {
                         </div>
                         <p className="leading-relaxed">The NeuroFlow System (NFS)</p>
                         <p className="leading-relaxed">Welcome to The NeuroFlow System. This isn&apos;t just another memory course; it&apos;s the most developed and practical system of memorization you&apos;ll find. It&apos;s specifically designed to help you efficiently memorize the useful, everyday information you encounter, especially while studying.</p>
-                        <p className="leading-relaxed">What makes NFS different? It&apos;s free of clunky procedures and inefficient techniques that bog down other systems. NFS is the result of long, systematic research, built on the principles of classic mnemonics. Its theoretical foundation is a unique model of memory that looks at the brain&apos;s workings in a way that&apos;s similar to a hologram.</p>
+                        <p className="leading-relaxed">What makes NFS different? It&apos;s free of clunky procedures and inefficient techniques that bog down other systems. NFS is the result of long, systematic research, built on the principles of classic mnemonics. Its theoretical foundation is a working model of memory — not a literal neuroscience claim, but a useful metaphor — that treats recall as reconstructive rather than a fixed, holographic-style "playback" of stored information.</p>
                         <p className="leading-relaxed">We&apos;ve taken mnemonic techniques from all over the world, refined them, and integrated them into one seamless system that meets three key criteria: simplicity, universality, and efficiency.</p>
                         <p className="leading-relaxed">Simplicity: The methods are easy to understand and master.</p>
                         <p className="leading-relaxed">Universality: The system allows you to memorize almost any type of information.</p>
@@ -223,7 +222,7 @@ export default function ManualPage() {
                         <p className="leading-relaxed">Forming the memorization skill through methodical practice of each technique.</p>
                         <p className="leading-relaxed">Performing auxiliary exercises to develop your visual thinking and sharpen your focus.</p>
                         <p className="leading-relaxed">Understanding how nutrition impacts your mind&apos;s ability to work at its peak.</p>
-                        <p className="leading-relaxed">A common myth is that you can &quot;overload&quot; your brain with information. This mistaken idea became popular partly due to an old story about a mnemonics practitioner who supposedly suffered from headaches because of all the data he memorized. The truth is, you cannot overload your brain. The information you&apos;ve memorized only appears in your mind when you recall it; otherwise, it doesn&apos;t exist. Any fatigue you feel is just the natural result of your body expending energy on a focused task, not a sign of a full memory.</p>
+                        <p className="leading-relaxed">A common myth is that you can &quot;overload&quot; your brain with information the way you&apos;d fill up a hard drive. This mistaken idea became popular partly due to an old story about a mnemonics practitioner who supposedly suffered from headaches because of all the data he memorized. There is no known capacity limit on long-term memory storage in the way that myth implies — but that doesn&apos;t mean memorization is effortless. Any fatigue you feel during training is the real, natural result of your body and attention expending energy on a focused task, not a sign your memory is "full."</p>
                         <p className="leading-relaxed">The Science Behind It</p>
                         <p className="leading-relaxed">You can&apos;t create an effective memorization system without understanding how the brain actually locks in information. NFS provides a clear description of these memory mechanisms. We single out two ways the brain fixes connections: &quot;electric memory&quot; and &quot;reflex memory.&quot;</p>
                         <p className="leading-relaxed">We believe that visual (figurative) thinking is the foundation of the human mental process. Speech, on the other hand, is seen as a way to &quot;output&quot; information from one brain and &quot;input&quot; it into another. We actually recommend not using your &quot;inner voice&quot; for thinking because automatic speech patterns can be misleading and slow you down.</p>
@@ -309,7 +308,7 @@ export default function ManualPage() {
                           </div>
                           <h3 className="text-xl md:text-2xl font-bold text-primary">So, What Exactly IS The NeuroFlow System?</h3>
                         </div>
-                        <p className="leading-relaxed">NFS is based on mnemonics, which simply means &quot;a memorization technique.&quot; The word comes from the Greek &quot;mnemonikon,&quot; the art of memorization, believed to have been invented by Pythagoras in the 6th century B.C. The art was named after Mnemosine, the Greek goddess of memory.</p>
+                        <p className="leading-relaxed">NFS is based on mnemonics, which simply means &quot;a memorization technique.&quot; The word comes from the Greek &quot;mnemonikon,&quot; the art of memorization, traditionally traced back to the Greek poet Simonides of Ceos in the 6th century B.C., who is credited with originating the method of loci. The art was named after Mnemosyne, the Greek goddess of memory.</p>
                         <div className="mt-6 mb-3 flex items-center gap-3">
                           <div className="p-2 rounded-lg bg-primary/10">
                             <Lightbulb className="h-5 w-5 text-primary" />
@@ -863,7 +862,7 @@ export default function ManualPage() {
                         <p className="leading-relaxed">Creating an Association</p>
                         <p className="leading-relaxed">An association is a group of images (from 2 to 6) that encodes a single information message. It always has a LARGE base and MEDIUM-SIZED elements. It is formed by consecutively connecting the base to each of the elements.</p>
                         <p className="leading-relaxed">Connecting Associations</p>
-                        <p className="leading-relaxed">A sequence of associations is memorized in two ways. The most common is connecting the base of each association to an auxiliary support image. The other way is to connect the bases of the associations directly to each other using the &quot;Mosaic Method&quot; Method, where the first image in the pair is large and the second is small. This gathers monotype data into an Information Block.</p>
+                        <p className="leading-relaxed">A sequence of associations is memorized in two ways. The most common is connecting the base of each association to an auxiliary support image. The other way is to connect the bases of the associations directly to each other using the &quot;Link Method,&quot; where you link images in sequence by connecting a part of the first image to the next. This gathers monotype data into an Information Block.</p>
                       </motion.div>
                     )}
 
@@ -887,7 +886,7 @@ export default function ManualPage() {
                         <p className="leading-relaxed">The Free Association Method: You remember a sequence of images that have natural interrelations (e.g., cup → teaspoon → saucer → cake → cake box...).</p>
                         <p className="leading-relaxed">Singling Out Parts of an Image: You take a single complex object (like a car) and use its parts as a sequence of support images (e.g., headlight, bumper, hood, windshield...).</p>
                         <p className="leading-relaxed">The &quot;Link&quot; Method: You connect a sequence of images where all images are the same large size. This is used for short sequences or for training exercises, as long chains are unstable over time.</p>
-                        <p className="leading-relaxed">The &quot;Mosaic Method&quot; Method: You connect a sequence by inserting each image into the previous one (relative sizes: big + small). This is used to connect association bases directly.</p>
+                        <p className="leading-relaxed">The &quot;Link Method&quot;: You connect a sequence by linking each image to a part of the previous one, creating a chain. This is used to connect association bases directly.</p>
                         <p className="leading-relaxed">Memorizing by Ordinal Numbers / Alphabetical Order: These methods use alpha codes for numbers or letters as the primary &quot;pegs.&quot; They are useful for creating structured systems, like a mental phone directory organized alphabetically.</p>
                         <p className="leading-relaxed">The Returning Method: A combined technique used for memorizing texts with lots of precise data. It ensures that alpha codes are isolated and not connected directly to each other.</p>
                         <p className="leading-relaxed">Fixed Sequence: Creating a short, well-memorized chain of random images that you can then attach to other support images to multiply their number.</p>
@@ -934,7 +933,7 @@ export default function ManualPage() {
                         <p className="leading-relaxed">From here you want to head over to the tools section and take the Skills Test. It&apos;ll give you a sense of where your memory skills are currently Once you&apos;ve done that, you&apos;ll be all set to dive into the lessons.</p>
                       </motion.div>
                     )}
-                    
+
                   </div>
                 </CardContent>
               </Card>
@@ -963,7 +962,7 @@ export default function ManualPage() {
               <ChevronRight className="h-4 w-4 mr-2 rotate-180 group-hover:-translate-x-1 transition-transform" />
               Previous
             </Button>
-            
+
             <Badge variant="outline" className="text-sm px-4 py-2">
               {tabs.find(t => t.id === activeTab)?.label}
             </Badge>

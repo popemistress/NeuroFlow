@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useSession } from 'next-auth/react';
+import { useSession } from '@/hooks/use-session';
 
 /**
  * Membership Hook
@@ -97,7 +97,7 @@ export function useHasPlan(planId: 'basic' | 'premium' | 'pro'): boolean {
 export function useHasMinimumPlan(minPlan: 'basic' | 'premium' | 'pro'): boolean {
   const { membership, isActive } = useMembership();
   
-  if (!isActive || !membership) return false;
+  if (!isActive || !membership) {return false;}
 
   const planHierarchy = { basic: 1, premium: 2, pro: 3 };
   const userPlanLevel = planHierarchy[membership.plan];

@@ -63,7 +63,7 @@ export const DynamicPayPalButton = dynamic(
   }
 );
 
-// Note: Other components (ImageGenerator, MattermostTool, Charts, MemoryPalaces)
+// Note: Other components (ImageGenerator, MatterportTool, Charts, MemoryPalaces)
 // don't have default exports, so they should be imported normally.
 // The games above are the main candidates for code splitting as they're
 // the heaviest components and not needed on initial page load.

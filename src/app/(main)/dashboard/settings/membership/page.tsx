@@ -84,7 +84,7 @@ export default function MembershipSettingsPage() {
   }
 
   const formatDate = (date: Date | undefined) => {
-    if (!date) return 'N/A';
+    if (!date) {return 'N/A';}
     return new Date(date).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Sparkles, BookOpen, Headphones, Smartphone, Globe, ArrowRight } from 'lucide-react';
+import { LessonCompleteButton } from '@/components/lessons/lesson-complete-button';
 
 const lessons = Array.from({ length: 11 }, (_, i) => 25 + i);
 
@@ -943,7 +944,7 @@ export default function LessonGuideMasterPage() {
                     <li><strong>Background Listening:</strong> Play the audio in the background while you do other things (make breakfast, clean, etc.). This tests your comprehension. You should be able to understand it easily, without having to focus intensely.</li>
                 </ol>
                 <h4>Part 2: Oral Translation</h4>
-                <ol start="7">
+                <ol start={7}>
                     <li><strong>Simultaneous Translation (Russian to English):</strong> Listen to the Russian audio and try to translate it into English simultaneously. Because you&apos;re so familiar with the text now, you&apos;ll be able to anticipate what&apos;s coming and keep up.</li>
                     <li><strong>Record Your Own English Version:</strong> Using a recorder, read a sentence from the Russian text, then pause and say your English translation out loud. Record the entire chapter this way, leaving a pause on the recording after each English sentence.</li>
                     <li><strong>Translate from Your Recording (English to Russian):</strong> Now, listen to the English recording you just made. During the pauses, translate the sentences back into Russian. Use the content to check yourself if you get stuck.</li>
@@ -951,6 +952,10 @@ export default function LessonGuideMasterPage() {
                 </ol>
                 <p>Start with beginner-level books and work your way up. This comprehensive workout will dramatically accelerate your path to fluency. Good luck!</p>
               </section>
+
+              <div className="flex justify-center mt-16">
+                <LessonCompleteButton lessonSlug="master" label="Foreign Languages" />
+              </div>
             </div>
           </main>
         </div>

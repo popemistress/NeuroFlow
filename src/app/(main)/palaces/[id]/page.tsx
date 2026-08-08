@@ -12,33 +12,41 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 
-type Palace = {
-  id: number;
-  name: string;
-  stations: number;
+type PalaceStation = {
+  title: string;
   description: string;
-  imgSrc: string;
-  imgHint: string;
-  type: string;
+  anchorIdea?: string;
+  imageUrl?: string;
 };
 
-const getPalacesFromStorage = (): Palace[] => {
-  if (typeof window === 'undefined') return [];
-  const storedPalaces = localStorage.getItem('memoryPalaces');
-  return storedPalaces ? JSON.parse(storedPalaces) : [];
+type Palace = {
+  _id: string;
+  name: string;
+  stations: PalaceStation[];
+  imgSrc?: string;
+  type?: string;
 };
 
 export default function PalaceDetailPage() {
   const params = useParams();
-  const id = params.id;
+  const id = params.id as string;
   const [palace, setPalace] = useState<Palace | null | undefined>(undefined);
 
   useEffect(() => {
-    if (id) {
-      const palaces = getPalacesFromStorage();
-      const foundPalace = palaces.find(p => p.id.toString() === id);
-      setPalace(foundPalace || null);
-    }
+    if (!id) {return;}
+    (async () => {
+      try {
+        const response = await fetch(`/api/palaces/${id}`);
+        if (response.ok) {
+          const data = await response.json();
+          setPalace(data.palace);
+        } else {
+          setPalace(null);
+        }
+      } catch {
+        setPalace(null);
+      }
+    })();
   }, [id]);
 
   if (palace === undefined) {
@@ -61,7 +69,7 @@ export default function PalaceDetailPage() {
                 <h2 className="text-2xl font-bold">Memory Palace Not Found</h2>
                 <p className="text-muted-foreground mt-2">The palace you are looking for does not exist or has been deleted.</p>
                 <Button asChild className="mt-4">
-                    <Link href="/tools"><ArrowLeft /> Back to Palaces</Link>
+                    <Link href="/palaces"><ArrowLeft /> Back to Palaces</Link>
                 </Button>
             </div>
         </main>
@@ -69,14 +77,7 @@ export default function PalaceDetailPage() {
     );
   }
 
-  const stations = palace.description.split('\n\n\n').map(stationText => {
-      const [title, description, anchor] = stationText.split('\n\n');
-      return {
-          title: title,
-          description: description,
-          anchorIdea: anchor?.replace('Anchor Idea: ', '')
-      }
-  })
+  const stations = palace.stations || [];
 
   return (
     <div className="flex min-h-screen w-full flex-col">
@@ -85,21 +86,22 @@ export default function PalaceDetailPage() {
         <div className="max-w-5xl mx-auto">
             <div className="mb-8">
                 <Button asChild variant="outline">
-                    <Link href="/tools"><ArrowLeft /> Back to All Palaces</Link>
+                    <Link href="/palaces"><ArrowLeft /> Back to All Palaces</Link>
                 </Button>
             </div>
 
-            <div className="relative h-64 md:h-96 w-full rounded-lg overflow-hidden mb-8">
-                <Image
-                    src={palace.imgSrc}
-                    alt={palace.name}
-                    fill
-                    className="object-cover"
-                    data-ai-hint={palace.imgHint}
-                    sizes="100vw"
-                />
-            </div>
-            
+            {palace.imgSrc && (
+              <div className="relative h-64 md:h-96 w-full rounded-lg overflow-hidden mb-8">
+                  <Image
+                      src={palace.imgSrc}
+                      alt={palace.name}
+                      fill
+                      className="object-cover"
+                      sizes="100vw"
+                  />
+              </div>
+            )}
+
             <div className="grid md:grid-cols-3 gap-4 mb-8">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -107,7 +109,7 @@ export default function PalaceDetailPage() {
                         <Building2 className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{palace.type}</div>
+                        <div className="text-2xl font-bold">{palace.type || 'Custom'}</div>
                     </CardContent>
                 </Card>
                 <Card>
@@ -116,7 +118,7 @@ export default function PalaceDetailPage() {
                         <Map className="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold">{palace.stations}</div>
+                        <div className="text-2xl font-bold">{stations.length}</div>
                     </CardContent>
                 </Card>
             </div>
@@ -128,9 +130,14 @@ export default function PalaceDetailPage() {
                 <CardContent className="space-y-6">
                     {stations.map((station, index) => (
                         <div key={index}>
+                            {station.imageUrl && (
+                              <div className="relative h-40 w-full rounded-md overflow-hidden mb-3">
+                                <Image src={station.imageUrl} alt={station.title} fill className="object-cover" sizes="100vw" />
+                              </div>
+                            )}
                             <h3 className="font-semibold text-primary text-lg">{station.title}</h3>
                             <p className="text-muted-foreground mt-1">{station.description}</p>
-                            {station.anchorIdea && 
+                            {station.anchorIdea &&
                                 <p className="text-xs italic text-muted-foreground/80 mt-2">
                                     <strong>Anchor Idea:</strong> {station.anchorIdea}
                                 </p>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useSession } from 'next-auth/react';
+import { useSession } from '@/hooks/use-session';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -52,6 +52,10 @@ import {
   RefreshCw,
   Edit,
   Trash2,
+  GraduationCap,
+  Building2,
+  Gamepad2,
+  Activity,
 } from 'lucide-react';
 
 interface Metrics {
@@ -59,9 +63,19 @@ interface Metrics {
     totalUsers: number;
     activeMembers: number;
     totalRevenue: number;
-    totalRecraftCredits: number;
-    totalImagesGenerated: number;
     newUsersLast30Days: number;
+    activeLearners7d: number;
+  };
+  learnerOutcomes: {
+    totalLessonsCompleted: number;
+    totalPalacesCreated: number;
+    totalGamesPlayed: number;
+    totalAiGenerations: number;
+    totalPurchases: number;
+  };
+  aiCredits: {
+    totalAiCredits: number;
+    totalAiGenerations: number;
   };
   membershipBreakdown: {
     active: number;
@@ -88,13 +102,19 @@ interface Metrics {
     email: string;
     revenue: number;
   }>;
-  topRecraftUsers: Array<{
+  topAiUsers: Array<{
     id: string;
     name: string;
     email: string;
     totalGenerated: number;
     freeCredits: number;
     paidCredits: number;
+  }>;
+  recentEvents: Array<{
+    name: string;
+    userEmail?: string;
+    properties: Record<string, unknown>;
+    createdAt: string;
   }>;
 }
 
@@ -216,7 +236,7 @@ export default function AdminDashboard() {
   };
 
   const handleUpdateUser = async () => {
-    if (!selectedUser) return;
+    if (!selectedUser) {return;}
 
     setEditLoading(true);
     setError('');
@@ -261,7 +281,7 @@ export default function AdminDashboard() {
   };
 
   const handleConfirmDelete = async () => {
-    if (!selectedUser) return;
+    if (!selectedUser) {return;}
 
     setDeleteLoading(true);
     setError('');
@@ -317,7 +337,7 @@ export default function AdminDashboard() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-          <p className="text-muted-foreground">Manage users, track metrics, and monitor RECRAFT usage</p>
+          <p className="text-muted-foreground">Manage users and track real learner outcomes</p>
         </div>
         <Button onClick={handleRefresh} variant="outline" size="sm">
           <RefreshCw className="w-4 h-4 mr-2" />
@@ -366,13 +386,54 @@ export default function AdminDashboard() {
 
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Images Generated</CardTitle>
+            <CardTitle className="text-sm font-medium">Active Learners (7d)</CardTitle>
+            <Activity className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{metrics.overview.activeLearners7d}</div>
+            <p className="text-xs text-muted-foreground">Did anything in the last 7 days</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Learner Outcomes */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Lessons Completed</CardTitle>
+            <GraduationCap className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{metrics.learnerOutcomes.totalLessonsCompleted}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Palaces Created</CardTitle>
+            <Building2 className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{metrics.learnerOutcomes.totalPalacesCreated}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Games Played</CardTitle>
+            <Gamepad2 className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{metrics.learnerOutcomes.totalGamesPlayed}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">AI Generations</CardTitle>
             <ImageIcon className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{metrics.overview.totalImagesGenerated}</div>
+            <div className="text-2xl font-bold">{metrics.aiCredits.totalAiGenerations}</div>
             <p className="text-xs text-muted-foreground">
-              {metrics.overview.totalRecraftCredits} credits remaining
+              {metrics.aiCredits.totalAiCredits} credits remaining across all users
             </p>
           </CardContent>
         </Card>
@@ -383,7 +444,8 @@ export default function AdminDashboard() {
         <TabsList>
           <TabsTrigger value="users">All Users</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
-          <TabsTrigger value="recraft">RECRAFT Usage</TabsTrigger>
+          <TabsTrigger value="activity">Recent Activity</TabsTrigger>
+          <TabsTrigger value="ai-credits">AI Credits</TabsTrigger>
         </TabsList>
 
         {/* Users Tab */}
@@ -597,12 +659,54 @@ export default function AdminDashboard() {
           </Card>
         </TabsContent>
 
-        {/* RECRAFT Usage Tab */}
-        <TabsContent value="recraft" className="space-y-4">
+        {/* Recent Activity Tab */}
+        <TabsContent value="activity" className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Top RECRAFT Users</CardTitle>
-              <CardDescription>Users with most image generations</CardDescription>
+              <CardTitle>Recent Activity</CardTitle>
+              <CardDescription>Latest lesson completions, palace creations, games, purchases, and AI generations across all users</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Event</TableHead>
+                    <TableHead>User</TableHead>
+                    <TableHead>Details</TableHead>
+                    <TableHead>When</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {metrics.recentEvents.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={4} className="text-center text-muted-foreground py-6">
+                        No activity recorded yet.
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    metrics.recentEvents.map((event, i) => (
+                      <TableRow key={i}>
+                        <TableCell className="font-medium">{event.name.replace(/_/g, ' ')}</TableCell>
+                        <TableCell>{event.userEmail || '—'}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">
+                          {Object.entries(event.properties || {}).map(([k, v]) => `${k}: ${v}`).join(', ')}
+                        </TableCell>
+                        <TableCell>{new Date(event.createdAt).toLocaleString()}</TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* AI Credits Tab */}
+        <TabsContent value="ai-credits" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Top AI Credit Users</CardTitle>
+              <CardDescription>Users with most AI generations (image generation + Ollama mnemonic generation)</CardDescription>
             </CardHeader>
             <CardContent>
               <Table>
@@ -616,7 +720,7 @@ export default function AdminDashboard() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {metrics.topRecraftUsers.map((user) => (
+                  {metrics.topAiUsers.map((user) => (
                     <TableRow key={user.id}>
                       <TableCell className="font-medium">{user.name}</TableCell>
                       <TableCell>{user.email}</TableCell>

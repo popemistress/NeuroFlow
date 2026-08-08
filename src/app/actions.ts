@@ -1,48 +1,85 @@
-
 'use server';
 
+import { ObjectId } from 'mongodb';
 import { generateAlphaCode } from '@/ai/flows/generate-alpha-code';
 import { generateMagneticImage } from '@/ai/flows/generate-magnetic-image';
 import { curateDailyMnemonicExercises } from '@/ai/flows/curate-daily-mnemonic-exercises';
+import { getServerSessionSafe } from '@/lib/get-session';
+import { getDatabase } from '@/lib/mongodb';
+import { deductCredits, refundCredits } from '@/lib/credits';
+import { checkRateLimit } from '@/lib/rate-limit';
+import { trackEvent, logError } from '@/lib/analytics';
+
+/**
+ * Resolves the current session to a user document and reserves one AI
+ * credit for the call about to be made. Every AI action goes through this
+ * so credit accounting is centralized and consistent (deduct-then-refund-
+ * on-failure, atomic per user — see deductCredits in lib/credits.ts).
+ */
+async function reserveCreditForAiCall(): Promise<
+  { ok: true; userId: ObjectId; userEmail: string } | { ok: false; error: string }
+> {
+  const session = await getServerSessionSafe();
+  if (!session?.user?.email) {
+    return { ok: false, error: 'Please log in to use AI features.' };
+  }
+
+  // Independent of the credit balance itself — caps how fast a single
+  // account can hammer the (paid, rate-limited-upstream) Ollama API even
+  // if they have plenty of credits.
+  const rl = await checkRateLimit('ai-generation', session.user.email, {
+    max: 20,
+    windowMs: 60 * 1000,
+  });
+  if (!rl.allowed) {
+    return { ok: false, error: 'Too many AI requests — please wait a moment and try again.' };
+  }
+
+  const db = await getDatabase();
+  const user = await db.collection('users').findOne({ email: session.user.email });
+  if (!user) {
+    return { ok: false, error: 'User not found.' };
+  }
+
+  const userId = user._id as ObjectId;
+  const result = await deductCredits(userId, 1);
+  if (!result.success) {
+    return { ok: false, error: 'You are out of AI credits. Purchase more to continue.' };
+  }
+
+  return { ok: true, userId, userEmail: session.user.email };
+}
 
 export async function getMagneticImage(text: string) {
+  const reservation = await reserveCreditForAiCall();
+  if (!reservation.ok) {
+    return { success: false, error: reservation.error };
+  }
+
   try {
-    // AI features disabled - return a simple placeholder response
-    return { 
-      success: true, 
-      data: `Magnetic image for: ${text}\n\n(AI features are currently disabled. The app is running in standalone mode without external API calls.)` 
-    };
-    
-    // Original AI code (disabled):
-    // const result = await generateMagneticImage({ text });
-    // let magneticImageText = result.magneticImage;
-    // if (magneticImageText && typeof magneticImageText === 'object' && 'magneticImage' in magneticImageText) {
-    //     magneticImageText = (magneticImageText as any).magneticImage;
-    // }
-    // if (!magneticImageText || typeof magneticImageText !== 'string') {
-    //     throw new Error(`Invalid format for magnetic image response: ${JSON.stringify(result)}`);
-    // }
-    // return { success: true, data: magneticImageText };
+    const result = await generateMagneticImage({ text });
+    trackEvent('ai_generation_used', { type: 'magnetic_image' }, reservation.userEmail);
+    return { success: true, data: result.magneticImage };
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    console.error('Error generating magnetic image:', errorMessage);
+    await refundCredits(reservation.userId, 1);
+    logError('ai.generateMagneticImage', error, { userEmail: reservation.userEmail });
     return { success: false, error: 'Failed to generate magnetic image.' };
   }
 }
 
 export async function getAlphaCode(data: string) {
+  const reservation = await reserveCreditForAiCall();
+  if (!reservation.ok) {
+    return { success: false, error: reservation.error };
+  }
+
   try {
-    // AI features disabled - return a simple placeholder response
-    return { 
-      success: true, 
-      data: `Alpha code: ${data.substring(0, 20)}...\n\n(AI features are currently disabled. The app is running in standalone mode without external API calls.)` 
-    };
-    
-    // Original AI code (disabled):
-    // const result = await generateAlphaCode({ data });
-    // return { success: true, data: result.alphaCode };
+    const result = await generateAlphaCode({ data });
+    trackEvent('ai_generation_used', { type: 'alpha_code' }, reservation.userEmail);
+    return { success: true, data: result.alphaCode };
   } catch (error) {
-    console.error('Error generating alpha code:', error);
+    await refundCredits(reservation.userId, 1);
+    logError('ai.generateAlphaCode', error, { userEmail: reservation.userEmail });
     return { success: false, error: 'Failed to generate alpha code.' };
   }
 }
@@ -52,44 +89,22 @@ export async function getDailyExercises(
   progressHistory: string,
   preferredTechniques: string
 ) {
+  const reservation = await reserveCreditForAiCall();
+  if (!reservation.ok) {
+    return { success: false, error: reservation.error };
+  }
+
   try {
-    // AI features disabled - return sample exercises
-    const sampleExercises = [
-      'Practice the Major System with numbers 1-10',
-      'Create a memory palace for your daily routine',
-      'Memorize a list of 10 random words using the Link Method',
-      'Review and strengthen your existing memory palaces',
-      'Practice converting numbers to images using the PAO system'
-    ];
-    
-    return { success: true, data: sampleExercises };
-    
-    // Original AI code (disabled):
-    // const result = await curateDailyMnemonicExercises({
-    //   skillLevel,
-    //   progressHistory,
-    //   preferredTechniques,
-    // });
-    // let exercisesText = result.exercises;
-    // if (exercisesText && typeof exercisesText === 'object' && 'exercises' in exercisesText) {
-    //   exercisesText = (exercisesText as any).exercises;
-    // }
-    // if (!exercisesText || typeof exercisesText !== 'string') {
-    //     throw new Error(`Invalid format for exercises response: ${JSON.stringify(result)}`);
-    // }
-    // const exercises = exercisesText
-    //   .split('\n')
-    //   .map((line) => line.trim())
-    //   .filter((line) => line.length > 0 && /^\d+\./.test(line))
-    //   .map((line) => line.substring(line.indexOf('.') + 1).trim());
-    // if (exercises.length === 0) {
-    //     console.warn("Could not parse exercises from response:", exercisesText);
-    //     throw new Error('No valid exercises found in the response.');
-    // }
-    // return { success: true, data: exercises };
+    const result = await curateDailyMnemonicExercises({
+      skillLevel,
+      progressHistory,
+      preferredTechniques,
+    });
+    trackEvent('ai_generation_used', { type: 'daily_exercises' }, reservation.userEmail);
+    return { success: true, data: result.exercises };
   } catch (error) {
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    console.error('Error fetching daily exercises:', errorMessage);
+    await refundCredits(reservation.userId, 1);
+    logError('ai.getDailyExercises', error, { userEmail: reservation.userEmail });
     return { success: false, error: 'Failed to fetch daily exercises.' };
   }
 }

@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/app/api/auth/[...nextauth]/route';
+import { getServerSessionSafe } from '@/lib/get-session';
 import paypalClient from '@/lib/paypal';
 import { MEMBERSHIP_PLANS } from '@/lib/paypal';
 import paypal from '@paypal/checkout-server-sdk';
@@ -13,7 +12,7 @@ import paypal from '@paypal/checkout-server-sdk';
 export async function POST(req: NextRequest) {
   try {
     // Check authentication
-    const session = await getServerSession(authOptions);
+    const session = await getServerSessionSafe();
     if (!session?.user) {
       return NextResponse.json(
         { error: 'Unauthorized. Please sign in.' },

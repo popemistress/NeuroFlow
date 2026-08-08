@@ -4,7 +4,7 @@ import {
   SidebarInset,
 } from '@/components/ui/sidebar';
 import { SidebarNav } from '@/components/layout/sidebar-nav';
-import { redirect } from 'next/navigation';
+import { OnboardingGate } from '@/components/onboarding-gate';
 
 export default function MainLayout({
   children,
@@ -13,6 +13,7 @@ export default function MainLayout({
 }) {
   return (
     <SidebarProvider>
+      <OnboardingGate />
       <Sidebar>
         <SidebarNav />
       </Sidebar>

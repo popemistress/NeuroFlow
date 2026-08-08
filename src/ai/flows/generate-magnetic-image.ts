@@ -2,56 +2,34 @@
 'use server';
 
 /**
- * @fileOverview This file defines a Genkit flow for generating vivid, multi-sensory images from a given word or concept,
- *  following the KAVE COGS principles to aid memory encoding.
- *
- * - generateMagneticImage - An async function that generates a magnetic image from text.
- * - GenerateMagneticImageInput - The input type for the generateMagneticImage function.
- * - GenerateMagneticImageOutput - The return type for the generateMagneticImage function.
+ * Generates a vivid, multi-sensory image description from a given word or
+ * concept, following the KAVE COGS principles to aid memory encoding.
+ * Backed by Ollama (see src/lib/ollama.ts) rather than Genkit/Google AI.
  */
 
-import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import { generateWithOllama } from '@/lib/ollama';
 
-const GenerateMagneticImageInputSchema = z.object({
-  text: z
-    .string()
-    .describe("The word or concept for which to generate a vivid, multi-sensory image."),
-});
-export type GenerateMagneticImageInput = z.infer<typeof GenerateMagneticImageInputSchema>;
-
-const GenerateMagneticImageOutputSchema = z.object({
-  magneticImage: z.string().describe("A description of a vivid, multi-sensory image for the given word or concept."),
-});
-export type GenerateMagneticImageOutput = z.infer<typeof GenerateMagneticImageOutputSchema>;
-
-export async function generateMagneticImage(input: GenerateMagneticImageInput): Promise<GenerateMagneticImageOutput> {
-  return generateMagneticImageFlow(input);
+export interface GenerateMagneticImageInput {
+  text: string;
 }
 
-const prompt = ai.definePrompt({
-  name: 'generateMagneticImagePrompt',
-  input: {schema: GenerateMagneticImageInputSchema},
-  output: {schema: GenerateMagneticImageOutputSchema},
-  prompt: `You are a master mnemonist, skilled at creating vivid and memorable images.
+export interface GenerateMagneticImageOutput {
+  magneticImage: string;
+}
 
-  Your task is to generate a single, highly descriptive and imaginative image for the given word or concept, following the KAVE COGS principles (Action, Vividness, Exaggeration, Concept/Conceptual, Originality, Sensory Input - Olfactory, Gustatory, Emotional, Visual, Auditory, Tactile).
+const SYSTEM_PROMPT = `You are a master mnemonist, skilled at creating vivid and memorable images.
 
-  The image should be designed to be easily encoded into a Memory Palace.
+Your task is to generate a single, highly descriptive and imaginative image for the given word or concept, following the KAVE COGS principles (Action, Vividness, Exaggeration, Concept/Conceptual, Originality, Sensory Input - Olfactory, Gustatory, Emotional, Visual, Auditory, Tactile).
 
-  Word/Concept: {{{text}}}
+The image should be designed to be easily encoded into a Memory Palace. Respond with only the image description — no preamble, no explanation.`;
 
-  Generated Magnetic Image:`,
-});
+export async function generateMagneticImage(
+  input: GenerateMagneticImageInput
+): Promise<GenerateMagneticImageOutput> {
+  const magneticImage = await generateWithOllama([
+    { role: 'system', content: SYSTEM_PROMPT },
+    { role: 'user', content: `Word/Concept: ${input.text}` },
+  ]);
 
-const generateMagneticImageFlow = ai.defineFlow(
-  {
-    name: 'generateMagneticImageFlow',
-    inputSchema: GenerateMagneticImageInputSchema,
-    outputSchema: GenerateMagneticImageOutputSchema,
-  },
-  async input => {
-    const {output} = await prompt(input);
-    return output!;
-  }
-);
+  return { magneticImage };
+}

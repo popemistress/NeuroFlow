@@ -196,15 +196,15 @@ export function calculateRank(totalWins: number, winRate: number): UserRank {
     const winsNeededForNextTier = nextTier.requiredWins - qualifiedTier.requiredWins;
     const progress = winsInTier / winsNeededForNextTier;
     
-    if (progress >= 0.66) subTier = 2; // III
-    else if (progress >= 0.33) subTier = 1; // II
-    else subTier = 0; // I
+    if (progress >= 0.66) {subTier = 2;} // III
+    else if (progress >= 0.33) {subTier = 1;} // II
+    else {subTier = 0;} // I
   } else {
     // Max tier - use wins beyond requirement
     const winsAboveMax = totalWins - qualifiedTier.requiredWins;
-    if (winsAboveMax >= 100) subTier = 2;
-    else if (winsAboveMax >= 50) subTier = 1;
-    else subTier = 0;
+    if (winsAboveMax >= 100) {subTier = 2;}
+    else if (winsAboveMax >= 50) {subTier = 1;}
+    else {subTier = 0;}
   }
 
   return {
@@ -274,7 +274,7 @@ export function checkPromotion(
  */
 export function getRankDisplayName(rank: UserRank): string {
   const tier = getRankTier(rank.currentTier);
-  if (!tier) return "Unranked";
+  if (!tier) {return "Unranked";}
   
   const subTierName = tier.subTiers[rank.currentSubTier] || "I";
   return `${tier.name} ${subTierName}`;
@@ -323,7 +323,7 @@ export function getProgressToNextRank(rank: UserRank): {
  */
 export function getRankColor(tier: number, opacity: number = 1): string {
   const rankTier = getRankTier(tier);
-  if (!rankTier) return `rgba(205, 127, 50, ${opacity})`;
+  if (!rankTier) {return `rgba(205, 127, 50, ${opacity})`;}
   
   // Convert hex to rgba
   const hex = rankTier.colorHex.replace('#', '');

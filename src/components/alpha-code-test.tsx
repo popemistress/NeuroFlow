@@ -135,7 +135,7 @@ export function AlphaCodeTest() {
 
   function handleAnswerSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (feedback) return;
+    if (feedback) {return;}
 
     // Calculate response time
     const responseTime = Date.now() - questionStartTime;
@@ -306,7 +306,7 @@ export function AlphaCodeTest() {
   }
 
   function renderTesting() {
-    if (testItems.length === 0) return null;
+    if (testItems.length === 0) {return null;}
 
     const currentItem = testItems[currentItemIndex];
     const testType = form.getValues('testType');

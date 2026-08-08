@@ -1,7 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { getDatabase } from '@/lib/mongodb';
-import { getServerSession } from 'next-auth';
+import { getServerSessionSafe } from '@/lib/get-session';
 import { calculateRank, checkPromotion, UserRank } from '@/lib/ranks';
+import { parseBody } from '@/lib/api-validation';
+
+const SessionSchema = z.object({
+  sessionId: z.string().min(1).max(200),
+  gameId: z.string().min(1).max(100),
+  totalScore: z.number().int().min(0).max(10_000_000),
+  roundsCompleted: z.number().int().min(0).max(10_000),
+  roundScores: z.array(z.number()).max(10_000).optional(),
+  successfulRounds: z.number().int().min(0).max(10_000).optional(),
+  streak: z.number().int().min(0).max(100_000).optional(),
+  completed: z.boolean().optional(),
+});
 
 /**
  * POST /api/games/session
@@ -9,7 +22,7 @@ import { calculateRank, checkPromotion, UserRank } from '@/lib/ranks';
  */
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession();
+    const session = await getServerSessionSafe();
     
     if (!session || !session.user) {
       return NextResponse.json(
@@ -18,8 +31,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
-    const { sessionId, gameId, totalScore, roundsCompleted, roundScores, successfulRounds, streak, completed } = body;
+    const parsed = await parseBody(request, SessionSchema);
+    if ('response' in parsed) {return parsed.response;}
+    const { sessionId, gameId, totalScore, roundsCompleted, roundScores, successfulRounds, streak, completed } = parsed.data;
 
     const db = await getDatabase();
     const sessionsCollection = db.collection('gameSessions');
@@ -60,7 +74,7 @@ export async function POST(request: NextRequest) {
         gameId,
       });
 
-      const successRate = successfulRounds / roundsCompleted;
+      const successRate = (successfulRounds ?? roundsCompleted) / roundsCompleted;
       const newGamesCompleted = (existingStats?.gamesCompleted || 0) + 1;
       
       // Calculate wins (games with 70%+ success rate)
@@ -153,7 +167,7 @@ export async function POST(request: NextRequest) {
  */
 export async function GET(request: NextRequest) {
   try {
-    const session = await getServerSession();
+    const session = await getServerSessionSafe();
     
     if (!session || !session.user) {
       return NextResponse.json(
@@ -203,7 +217,7 @@ export async function GET(request: NextRequest) {
  */
 export async function DELETE(request: NextRequest) {
   try {
-    const session = await getServerSession();
+    const session = await getServerSessionSafe();
     
     if (!session || !session.user) {
       return NextResponse.json(

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/app/api/auth/[...nextauth]/route';
+import { getServerSessionSafe } from '@/lib/get-session';
 import paypalClient from '@/lib/paypal';
 import { createMembership } from '@/lib/membership';
+import { claimPaymentOrder } from '@/lib/payment-idempotency';
+import { trackEvent, logError } from '@/lib/analytics';
 import paypal from '@paypal/checkout-server-sdk';
 
 /**
@@ -13,7 +14,7 @@ import paypal from '@paypal/checkout-server-sdk';
 export async function POST(req: NextRequest) {
   try {
     // Check authentication
-    const session = await getServerSession(authOptions);
+    const session = await getServerSessionSafe();
     if (!session?.user) {
       return NextResponse.json(
         { error: 'Unauthorized. Please sign in.' },
@@ -68,6 +69,26 @@ export async function POST(req: NextRequest) {
     const amount = parseFloat(capture.amount.value);
     const currency = capture.amount.currency_code;
 
+    // Atomically claim this order ID before granting anything. If it was
+    // already claimed (retried/replayed capture call, or the PayPal SDK
+    // returning COMPLETED again for an already-captured order), this
+    // request is a no-op — membership is not re-granted a second time.
+    const claimed = await claimPaymentOrder(captureData.id, {
+      userId,
+      type: 'membership',
+      amount,
+      currency,
+    });
+
+    if (!claimed) {
+      return NextResponse.json({
+        success: true,
+        orderId: captureData.id,
+        status: captureData.status,
+        alreadyProcessed: true,
+      });
+    }
+
     // Create membership
     const result = await createMembership(
       userId,
@@ -87,6 +108,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    trackEvent('purchase_completed', { type: 'membership', planId, amount, currency }, session.user.email);
+
     return NextResponse.json({
       success: true,
       orderId: captureData.id,
@@ -94,12 +117,9 @@ export async function POST(req: NextRequest) {
       membership: result.membership,
     });
   } catch (error: any) {
-    console.error('Capture order error:', error);
-    console.error('Error details:', {
-      message: error?.message,
+    logError('paypal.captureOrder', error, {
       statusCode: error?.statusCode,
       details: error?.details,
-      stack: error?.stack,
     });
     return NextResponse.json(
       { 

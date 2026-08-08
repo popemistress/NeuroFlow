@@ -20,6 +20,13 @@
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
+    --success: 142.1 76.2% 36.3%;
+    --success-foreground: 355.7 100% 97.3%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 48 96% 89%;
+    --info: 199 89% 48%;
+    --info-foreground: 0 0% 100%;
+    --surface-elevated: 0 0% 98%;
     --border: 240 6% 90%; /* #e4e4e7 */
     --input: 240 6% 90%;
     --ring: 6 93% 67%;
@@ -58,6 +65,13 @@
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
+    --success: 142.1 70.6% 45.3%;
+    --success-foreground: 144.9 80.4% 10%;
+    --warning: 48 96% 53%;
+    --warning-foreground: 26 83.3% 14.1%;
+    --info: 199 89% 48%;
+    --info-foreground: 0 0% 100%;
+    --surface-elevated: 240 10% 14%;
     --border: 240 10% 20%;
     --input: 240 10% 20%;
     --ring: 6 93% 67%;
@@ -84,6 +98,14 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased selection:bg-primary/20 selection:text-primary;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-primary ring-offset-2 ring-offset-background;
   }
 }
+
+.glass-panel {
+  @apply bg-card/80 backdrop-blur-md border border-border/50 shadow-sm;
+}
+

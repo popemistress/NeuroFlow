@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { signOut, useSession } from 'next-auth/react';
+import { signOut, useSession } from '@/hooks/use-session';
 import { motion } from 'framer-motion';
 import { BrainCircuit, ChevronDown, Settings, HelpCircle, LogOut, Sparkles, Shield } from 'lucide-react';
 import { useAdmin } from '@/hooks/useAdmin';
@@ -62,7 +62,7 @@ export function SidebarNav() {
   };
 
   const isActive = (path: string, isSubLink?: boolean) => {
-    if (path === '#') return false;
+    if (path === '#') {return false;}
     
     // For parent links with subLinks, check if the current path starts with the parent's path
     if (linkHasSublinks(path) && !isSubLink) {
@@ -81,7 +81,7 @@ export function SidebarNav() {
   }
   
   const isParentActive = (subLinks?: { label: string; path: string }[]) => {
-      if (!subLinks) return false;
+      if (!subLinks) {return false;}
       return subLinks.some(sub => pathname.startsWith(sub.path));
   }
 
@@ -150,14 +150,15 @@ export function SidebarNav() {
                           asChild
                           isActive={isActive(subLink.path, true)}
                         >
-                          <Link href={subLink.path} className="flex items-center gap-2">
+                          <Link href={subLink.path} className="flex items-center gap-2 min-w-0">
                             {subLink.featured && (
                               <motion.span
-                                animate={{ 
+                                className="shrink-0"
+                                animate={{
                                   scale: [1, 1.2, 1],
                                   rotate: [0, 10, -10, 0]
                                 }}
-                                transition={{ 
+                                transition={{
                                   duration: 2,
                                   repeat: Infinity,
                                   ease: "easeInOut"
@@ -166,7 +167,7 @@ export function SidebarNav() {
                                 ⭐
                               </motion.span>
                             )}
-                            {subLink.label}
+                            <span className="truncate">{subLink.label}</span>
                           </Link>
                         </SidebarMenuSubButton>
                       </li>

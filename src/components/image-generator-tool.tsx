@@ -165,7 +165,7 @@ export function ImageGeneratorTool() {
   };
 
   const handleDownload = async (imageUrl: string, index: number) => {
-    if (!imageUrl) return;
+    if (!imageUrl) {return;}
 
     try {
       // Fetch the image as a blob to avoid CORS issues

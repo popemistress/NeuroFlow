@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Sparkles, Building2, Map, Zap, Brain, Eye, Layers, Castle } from 'lucide-react';
+import { LessonCompleteButton } from '@/components/lessons/lesson-complete-button';
 
 const lessons = Array.from({ length: 1 }, (_, i) => i + 1);
 
@@ -277,7 +278,7 @@ export default function VirtualPalacesPage() {
                   <CardContent className="pt-6">
                     <div className="prose prose-lg max-w-none dark:prose-invert">
                       <p className="text-muted-foreground leading-relaxed">
-                        Welcome to the most advanced memory technique in the NeuroFlow system. Virtual Palaces represent a paradigm shift in how we approach the Memory Palace Method—leveraging Matterport's 3D virtual tour technology to automate and streamline the most difficult aspects of palace construction.
+                        Virtual Palaces isn't a new memory technique — it's a tool that speeds up the Memory Palace Method you already learned in Foundation Techniques. It uses Matterport's 3D virtual tour technology to remove the most tedious part of palace-building (choosing and memorizing a location) so you can spend your time on the part that actually builds recall: creating vivid associative imagery.
                       </p>
                       <p className="text-muted-foreground leading-relaxed mt-4">
                         Instead of spending mental energy brainstorming locations, designing journeys, and remembering station layouts, Virtual Palaces outsource these tasks to technology. This frees 100% of your cognitive resources to focus on what truly matters: creating vivid, action-filled associative-imagery for the information you want to learn.
@@ -538,6 +539,10 @@ export default function VirtualPalacesPage() {
                 </motion.div>
               </section>
             ))}
+
+            <div className="flex justify-center mt-16">
+              <LessonCompleteButton lessonSlug="virtual-palaces" label="Virtual Palaces" />
+            </div>
           </main>
         </div>
       </div>

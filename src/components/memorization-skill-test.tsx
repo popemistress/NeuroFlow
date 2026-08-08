@@ -62,19 +62,19 @@ export function MemorizationSkillTest() {
   const calculateSkillLevel = (correct: number, total: number): string => {
     if (total === 20) {
       // Introductory test - based on research data
-      if (correct <= 5) return 'Below Average (Bottom 15%)';
-      if (correct <= 7) return 'Below Average';
-      if (correct === 8) return 'Average (Median)';
-      if (correct === 9) return 'Above Average';
-      if (correct >= 10 && correct <= 13) return 'Well Above Average (Top 20%)';
-      if (correct >= 14) return 'Exceptional (Top 0.35%)';
+      if (correct <= 5) {return 'Below Average (Bottom 15%)';}
+      if (correct <= 7) {return 'Below Average';}
+      if (correct === 8) {return 'Average (Median)';}
+      if (correct === 9) {return 'Above Average';}
+      if (correct >= 10 && correct <= 13) {return 'Well Above Average (Top 20%)';}
+      if (correct >= 14) {return 'Exceptional (Top 0.35%)';}
       return 'Average';
     } else {
       // Exam mode - NFS trained levels
-      if (correct >= 285) return 'Master';
-      if (correct >= 143) return 'NFS Graduate (Level 4)';
-      if (correct >= 100) return 'Advanced';
-      if (correct >= 50) return 'Intermediate';
+      if (correct >= 285) {return 'Master';}
+      if (correct >= 143) {return 'NFS Graduate (Level 4)';}
+      if (correct >= 100) {return 'Advanced';}
+      if (correct >= 50) {return 'Intermediate';}
       return 'Beginner';
     }
   };
@@ -322,7 +322,7 @@ export function MemorizationSkillTest() {
   };
 
   const renderMemorization = () => {
-    if (!config) return null;
+    if (!config) {return null;}
 
     const progress = (currentNumberIndex / numbers.length) * 100;
     const currentNumber = currentNumberIndex < numbers.length ? numbers[currentNumberIndex] : null;
@@ -374,7 +374,7 @@ export function MemorizationSkillTest() {
   };
 
   const renderRecall = () => {
-    if (!config) return null;
+    if (!config) {return null;}
 
     const minutes = Math.floor(timeElapsed / 60);
     const seconds = timeElapsed % 60;
@@ -428,7 +428,7 @@ export function MemorizationSkillTest() {
   };
 
   const renderResults = () => {
-    if (!config) return null;
+    if (!config) {return null;}
 
     const accuracy = (score / numbers.length) * 100;
     const skillLevel = calculateSkillLevel(score, numbers.length);

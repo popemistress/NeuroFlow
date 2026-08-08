@@ -5,11 +5,16 @@ import { IUser, USERS_COLLECTION } from '@/models/User';
 
 /**
  * GET /api/admin/metrics
- * Fetch dashboard metrics and analytics
+ * Fetch dashboard metrics and analytics.
+ *
+ * Rebuilt around real learner-outcome data (lessons completed, active
+ * learners, palaces built, games played) instead of leading with AI-credit
+ * usage — the previous dashboard's headline metric was "RECRAFT Usage"
+ * (image-generation credits), which measures a secondary feature, not
+ * whether the product is actually working for learners.
  */
 export async function GET() {
   try {
-    // Check if user is admin
     const adminStatus = await isAdmin();
     if (!adminStatus) {
       return NextResponse.json(
@@ -21,36 +26,49 @@ export async function GET() {
     const db = await getDatabase();
     const usersCollection = db.collection<IUser>(USERS_COLLECTION);
 
-    // Get all users for calculations
     const allUsers = await usersCollection.find({}).toArray();
 
-    // Calculate metrics
     const totalUsers = allUsers.length;
-    const activeMembers = allUsers.filter(
-      (u) => u.membership?.status === 'active'
-    ).length;
+    const activeMembers = allUsers.filter((u) => u.membership?.status === 'active').length;
     const totalRevenue = allUsers.reduce((sum, user) => {
       return sum + (user.payments?.reduce((pSum, p) => pSum + (p.amount || 0), 0) || 0);
     }, 0);
 
-    // Calculate total RECRAFT credits across all users
-    const totalRecraftCredits = allUsers.reduce((sum, user) => {
+    const totalAiCredits = allUsers.reduce((sum, user) => {
       return sum + ((user.credits?.freeCredits || 0) + (user.credits?.paidCredits || 0));
     }, 0);
-
-    // Calculate total images generated
-    const totalImagesGenerated = allUsers.reduce((sum, user) => {
+    const totalAiGenerations = allUsers.reduce((sum, user) => {
       return sum + (user.credits?.totalGenerated || 0);
     }, 0);
 
-    // Get new users in last 30 days
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    const newUsersLast30Days = allUsers.filter(
-      (u) => new Date(u.createdAt) >= thirtyDaysAgo
-    ).length;
+    const newUsersLast30Days = allUsers.filter((u) => new Date(u.createdAt) >= thirtyDaysAgo).length;
 
-    // Get membership breakdown
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+    // --- Real learner-outcome metrics, from analyticsEvents & system telemetry ---
+    const [
+      activeLearners7d,
+      totalLessonsCompleted,
+      totalPalacesCreated,
+      totalGamesPlayed,
+      totalAiUsesFromEvents,
+      totalPurchases,
+      recentEvents,
+      rateLimitEntries,
+    ] = await Promise.all([
+      db.collection('analyticsEvents').distinct('userEmail', { createdAt: { $gte: sevenDaysAgo } }),
+      db.collection('analyticsEvents').countDocuments({ name: 'lesson_completed' }),
+      db.collection('analyticsEvents').countDocuments({ name: 'palace_created' }),
+      db.collection('analyticsEvents').countDocuments({ name: 'game_score_submitted' }),
+      db.collection('analyticsEvents').countDocuments({ name: 'ai_generation_used' }),
+      db.collection('analyticsEvents').countDocuments({ name: 'purchase_completed' }),
+      db.collection('analyticsEvents').find({}).sort({ createdAt: -1 }).limit(20).toArray(),
+      db.collection('rateLimits').countDocuments({}),
+    ]);
+
     const membershipBreakdown = {
       active: allUsers.filter((u) => u.membership?.status === 'active').length,
       inactive: allUsers.filter((u) => u.membership?.status === 'inactive').length,
@@ -59,14 +77,12 @@ export async function GET() {
       none: allUsers.filter((u) => !u.membership).length,
     };
 
-    // Get plan breakdown
     const planBreakdown = {
       basic: allUsers.filter((u) => u.membership?.plan === 'basic').length,
       premium: allUsers.filter((u) => u.membership?.plan === 'premium').length,
       pro: allUsers.filter((u) => u.membership?.plan === 'pro').length,
     };
 
-    // Get recent activity (last 10 users)
     const recentUsers = allUsers
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
       .slice(0, 10)
@@ -78,7 +94,6 @@ export async function GET() {
         membership: u.membership?.status || 'none',
       }));
 
-    // Get top revenue users
     const topRevenueUsers = allUsers
       .map((u) => ({
         id: u._id?.toString(),
@@ -89,8 +104,7 @@ export async function GET() {
       .sort((a, b) => b.revenue - a.revenue)
       .slice(0, 10);
 
-    // Get users with most RECRAFT usage
-    const topRecraftUsers = allUsers
+    const topAiUsers = allUsers
       .map((u) => ({
         id: u._id?.toString(),
         name: u.name,
@@ -107,15 +121,32 @@ export async function GET() {
         totalUsers,
         activeMembers,
         totalRevenue,
-        totalRecraftCredits,
-        totalImagesGenerated,
         newUsersLast30Days,
+        activeLearners7d: activeLearners7d.length,
+        activeRateLimitWindows: rateLimitEntries,
+      },
+      learnerOutcomes: {
+        totalLessonsCompleted,
+        totalPalacesCreated,
+        totalGamesPlayed,
+        totalAiGenerations: Math.max(totalAiGenerations, totalAiUsesFromEvents),
+        totalPurchases,
+      },
+      aiCredits: {
+        totalAiCredits,
+        totalAiGenerations,
       },
       membershipBreakdown,
       planBreakdown,
       recentUsers,
       topRevenueUsers,
-      topRecraftUsers,
+      topAiUsers,
+      recentEvents: recentEvents.map((e) => ({
+        name: e.name,
+        userEmail: e.userEmail,
+        properties: e.properties,
+        createdAt: e.createdAt,
+      })),
     });
   } catch (error) {
     console.error('Error fetching metrics:', error);

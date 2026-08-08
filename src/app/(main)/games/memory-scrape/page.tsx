@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, RotateCcw, Trophy, Heart, Zap, Target, Grid3x3, TrendingUp } from 'lucide-react';
 import Link from 'next/link';
-import { useSession } from 'next-auth/react';
+import { useSession } from '@/hooks/use-session';
 import { useMemoryScrapeEngine, TilePosition } from '@/hooks/useMemoryScrapeEngine';
 import confetti from 'canvas-confetti';
 
@@ -72,7 +72,7 @@ export default function MemoryScrapePage() {
 
   // Play sound effects
   const playSound = (type: 'tile' | 'correct' | 'wrong' | 'complete') => {
-    if (!soundEnabled) return;
+    if (!soundEnabled) {return;}
     
     let audioFile = '';
     
@@ -139,7 +139,7 @@ export default function MemoryScrapePage() {
 
   // Check if tile should be highlighted
   const isTileHighlighted = (row: number, col: number): boolean => {
-    if (gameState.phase !== 'showing') return false;
+    if (gameState.phase !== 'showing') {return false;}
     return tileInArray({ row, col }, gameState.highlightedTiles);
   };
 
@@ -150,13 +150,13 @@ export default function MemoryScrapePage() {
 
   // Check if tile should show as correct/wrong
   const getTileFeedback = (row: number, col: number): 'correct' | 'wrong' | null => {
-    if (gameState.phase !== 'feedback') return null;
+    if (gameState.phase !== 'feedback') {return null;}
     const tile = { row, col };
     const isSelected = tileInArray(tile, gameState.selectedTiles);
     const shouldBeHighlighted = tileInArray(tile, gameState.highlightedTiles);
     
-    if (isSelected && shouldBeHighlighted) return 'correct';
-    if (isSelected && !shouldBeHighlighted) return 'wrong';
+    if (isSelected && shouldBeHighlighted) {return 'correct';}
+    if (isSelected && !shouldBeHighlighted) {return 'wrong';}
     return null;
   };
 

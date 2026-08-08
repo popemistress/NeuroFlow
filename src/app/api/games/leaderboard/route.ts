@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDatabase } from '@/lib/mongodb';
 import { GameScore, LeaderboardEntry } from '@/models/GameScore';
+import { getServerSessionSafe } from '@/lib/get-session';
 
 /**
  * GET /api/games/leaderboard?gameId=perilous-path&limit=10&period=all
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
     // Build date filter based on period
     const dateFilter: any = {};
     const now = new Date();
-    
+
     if (period === 'today') {
       const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       dateFilter.completedAt = { $gte: startOfDay };
@@ -59,14 +60,14 @@ export async function GET(request: NextRequest) {
     }));
 
     // Get current user's rank if authenticated
-    const session = await getServerSession();
+    const session = await getServerSessionSafe();
     let userRank = null;
     if (session?.user?.email) {
       const allUsers = await userStatsCollection
         .find({ gameId })
         .sort({ bestScore: -1 })
         .toArray();
-      
+
       const userIndex = allUsers.findIndex(u => u.userId === session.user.email);
       if (userIndex !== -1) {
         userRank = {

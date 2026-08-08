@@ -251,18 +251,17 @@ export default function GamesPage() {
 
                     {/* Action Buttons */}
                     <div className="mt-6 flex gap-3">
-                      <Link href={`/games/${game.id}`} className="flex-1">
-                        <motion.button
-                          className="w-full px-4 py-2 bg-gradient-to-r from-primary to-accent text-primary-foreground rounded-lg font-semibold hover:shadow-lg hover:shadow-primary/30 transition-all"
-                          whileHover={{ scale: 1.02 }}
-                          whileTap={{ scale: 0.98 }}
-                        >
-                          Play Now
-                        </motion.button>
-                      </Link>
+                      <motion.span
+                        className="flex-1 text-center px-4 py-2 bg-gradient-to-r from-primary to-accent text-primary-foreground rounded-lg font-semibold hover:shadow-lg hover:shadow-primary/30 transition-all"
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                      >
+                        Play Now
+                      </motion.span>
                       <motion.button
                         onClick={(e) => {
                           e.preventDefault();
+                          e.stopPropagation();
                           handleHowToPlay(game.id);
                         }}
                         className="px-4 py-2 bg-secondary text-secondary-foreground rounded-lg font-semibold hover:bg-secondary/80 transition-colors flex items-center gap-2"

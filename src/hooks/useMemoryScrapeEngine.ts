@@ -110,12 +110,12 @@ export function useMemoryScrapeEngine() {
 
   // Handle tile click
   const handleTileClick = useCallback((row: number, col: number) => {
-    if (gameState.phase !== 'input') return;
+    if (gameState.phase !== 'input') {return;}
 
     const clickedTile: TilePosition = { row, col };
     
     // Check if already selected
-    if (tileInArray(clickedTile, gameState.selectedTiles)) return;
+    if (tileInArray(clickedTile, gameState.selectedTiles)) {return;}
 
     const newSelectedTiles = [...gameState.selectedTiles, clickedTile];
     
@@ -181,7 +181,7 @@ export function useMemoryScrapeEngine() {
       // Progress to next round
       phaseTimerRef.current = setTimeout(() => {
         setGameState(prev => {
-          let newState = { ...prev, phase: 'idle' as const };
+          const newState = { ...prev, phase: 'idle' as const };
 
           // Increase difficulty every 3 rounds
           if (gameState.round % 3 === 0) {

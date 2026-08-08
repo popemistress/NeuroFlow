@@ -18,7 +18,7 @@ import {
 const chartData = [
     { skill: "Association", value: 20 },
     { skill: "Link Method", value: 15 },
-    { skill: "Mosaic Method", value: 15 },
+    { skill: "Free Association", value: 15 },
     { skill: "Number Codes", value: 25 },
 ];
 

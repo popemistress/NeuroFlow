@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getToken } from 'next-auth/jwt';
+import { getSessionCookie } from 'better-auth/cookies';
 import { ObjectId } from 'mongodb';
 import { getDatabase } from './mongodb';
 import { IUser, USERS_COLLECTION } from '@/models/User';
@@ -49,18 +49,24 @@ export async function checkMembershipInMiddleware(userId: string): Promise<boole
  * Add this to your middleware.ts to protect specific routes
  */
 export async function requireMembership(request: NextRequest) {
-  const token = await getToken({
-    req: request,
-    secret: process.env.NEXTAUTH_SECRET,
-  });
+  const sessionCookie = getSessionCookie(request);
 
-  if (!token?.id) {
+  if (!sessionCookie) {
     const loginUrl = new URL('/auth/login', request.url);
     loginUrl.searchParams.set('callbackUrl', request.nextUrl.pathname);
     return NextResponse.redirect(loginUrl);
   }
 
-  const hasActiveMembership = await checkMembershipInMiddleware(token.id as string);
+  const { auth } = await import('./auth');
+  const session = await auth.api.getSession({ headers: request.headers });
+
+  if (!session?.user?.id) {
+    const loginUrl = new URL('/auth/login', request.url);
+    loginUrl.searchParams.set('callbackUrl', request.nextUrl.pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  const hasActiveMembership = await checkMembershipInMiddleware(session.user.id);
 
   if (!hasActiveMembership) {
     const pricingUrl = new URL('/pricing', request.url);

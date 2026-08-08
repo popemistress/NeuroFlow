@@ -3,7 +3,6 @@ import puppeteer from 'puppeteer';
 import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
 import { getServerSessionSafe } from '@/lib/get-session';
-import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 
 export const maxDuration = 300; // 5 minutes for Vercel/serverless
 export const dynamic = 'force-dynamic';
@@ -24,7 +23,7 @@ function sanitizeFilename(name: string): string {
 
 export async function POST(request: NextRequest) {
   // Auth guard — must be signed in to trigger Puppeteer
-  const session = await getServerSessionSafe(authOptions);
+  const session = await getServerSessionSafe();
   if (!session?.user?.email) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }

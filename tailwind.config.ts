@@ -15,7 +15,7 @@ export default {
         headline: ['system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
         code: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
-      typography: (theme) => ({
+      typography: (theme: (path: string) => any) => ({
         DEFAULT: {
           css: {
             color: theme('colors.foreground'),

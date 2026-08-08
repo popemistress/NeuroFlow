@@ -1,9 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/app/api/auth/[...nextauth]/route';
+import { z } from 'zod';
+import { getServerSessionSafe } from '@/lib/get-session';
 import clientPromise from '@/lib/mongodb';
 import { IPalaceFolder, PALACE_FOLDERS_COLLECTION, PALACES_COLLECTION } from '@/models/Palace';
 import { ObjectId } from 'mongodb';
+import { parseBody } from '@/lib/api-validation';
+
+const CreateFolderSchema = z.object({
+  name: z.string().min(1).max(200),
+  color: z.string().max(50).optional(),
+  parentId: z.string().max(200).nullable().optional(),
+});
 
 /**
  * GET /api/palace-folders
@@ -11,7 +18,7 @@ import { ObjectId } from 'mongodb';
  */
 export async function GET(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getServerSessionSafe();
     
     if (!session || !session.user?.email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -50,28 +57,26 @@ export async function GET(request: NextRequest) {
  */
 export async function POST(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getServerSessionSafe();
     
     if (!session || !session.user?.email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const body = await request.json();
-    const { name, color, parentId } = body;
+    const parsed = await parseBody(request, CreateFolderSchema);
+    if ('response' in parsed) {return parsed.response;}
+    const { name, color, parentId } = parsed.data;
 
-    if (!name) {
-      return NextResponse.json(
-        { error: 'Folder name is required' },
-        { status: 400 }
-      );
+    if (parentId && !ObjectId.isValid(parentId)) {
+      return NextResponse.json({ error: 'Invalid parent folder ID' }, { status: 400 });
     }
 
     const client = await clientPromise;
     const db = client.db();
-    
+
     // Get user ID from email
     const user = await db.collection('users').findOne({ email: session.user.email });
-    
+
     if (!user) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
@@ -120,7 +125,7 @@ export async function POST(request: NextRequest) {
  */
 export async function DELETE(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getServerSessionSafe();
     
     if (!session || !session.user?.email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

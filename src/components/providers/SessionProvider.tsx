@@ -1,13 +1,12 @@
 'use client';
 
-import { SessionProvider as NextAuthSessionProvider } from 'next-auth/react';
 import { ReactNode } from 'react';
 
 /**
- * Session Provider Component
- * Wraps the application to provide authentication context
- * Must be a client component
+ * Better Auth's useSession() reads from its own client-side store and
+ * doesn't need a React context provider. Kept as a passthrough so
+ * layout.tsx doesn't need to change.
  */
 export function SessionProvider({ children }: { children: ReactNode }) {
-  return <NextAuthSessionProvider>{children}</NextAuthSessionProvider>;
+  return <>{children}</>;
 }

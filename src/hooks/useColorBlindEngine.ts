@@ -88,7 +88,7 @@ export function useColorBlindEngine() {
     }));
 
     // Auto-advance after time limit
-    if (roundTimerRef.current) clearTimeout(roundTimerRef.current);
+    if (roundTimerRef.current) {clearTimeout(roundTimerRef.current);}
     roundTimerRef.current = setTimeout(() => {
       handleAnswer(false); // Wrong answer if time runs out
     }, settings.timePerRound);
@@ -96,7 +96,7 @@ export function useColorBlindEngine() {
 
   // Handle player answer
   const handleAnswer = useCallback((playerSaysMatch: boolean) => {
-    if (!gameState.currentWord || gameState.phase !== 'playing') return;
+    if (!gameState.currentWord || gameState.phase !== 'playing') {return;}
 
     const isCorrect = playerSaysMatch === gameState.currentWord.isMatch;
     const reactionTime = Date.now() - gameState.roundStartTime;
@@ -168,8 +168,8 @@ export function useColorBlindEngine() {
   // Cleanup timers
   useEffect(() => {
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      if (roundTimerRef.current) clearTimeout(roundTimerRef.current);
+      if (timerRef.current) {clearTimeout(timerRef.current);}
+      if (roundTimerRef.current) {clearTimeout(roundTimerRef.current);}
     };
   }, []);
 

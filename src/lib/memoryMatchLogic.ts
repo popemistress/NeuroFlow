@@ -248,8 +248,8 @@ export function generateRound(state: GameState, previousSymbol?: Symbol): {
 export function calculateStars(score: number, level: number): number {
   const scoreThreshold = level * 100;
   
-  if (score >= scoreThreshold * 3) return 3;
-  if (score >= scoreThreshold * 2) return 2;
-  if (score >= scoreThreshold) return 1;
+  if (score >= scoreThreshold * 3) {return 3;}
+  if (score >= scoreThreshold * 2) {return 2;}
+  if (score >= scoreThreshold) {return 1;}
   return 0;
 }

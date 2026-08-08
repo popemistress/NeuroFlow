@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/app/api/auth/[...nextauth]/route';
+import { getServerSessionSafe } from '@/lib/get-session';
 import clientPromise from '@/lib/mongodb';
 import { getUserCredits, initializeUserCredits } from '@/lib/credits';
 import { ObjectId } from 'mongodb';
@@ -11,7 +10,7 @@ import { ObjectId } from 'mongodb';
  */
 export async function GET(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
+    const session = await getServerSessionSafe();
     
     if (!session || !session.user?.email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });

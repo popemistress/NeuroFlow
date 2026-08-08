@@ -1,11 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { signIn } from 'next-auth/react';
+import { useState } from 'react';
+import { authClient } from '@/lib/auth-client';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import Script from 'next/script';
-import Head from 'next/head';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,14 +11,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { BrainCircuit, Mail, Lock, User, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { ThemeToggle } from '@/components/theme-toggle';
-
-// Declare gapi for TypeScript
-declare global {
-  interface Window {
-    gapi: any;
-    onSignIn: (googleUser: any) => void;
-  }
-}
 
 /**
  * Register Page Component
@@ -39,21 +29,6 @@ export default function RegisterPage() {
     password: '',
     confirmPassword: '',
   });
-
-  // Initialize Google Sign-In
-  useEffect(() => {
-    // Define the onSignIn callback globally
-    window.onSignIn = (googleUser: any) => {
-      const profile = googleUser.getBasicProfile();
-      console.log('ID: ' + profile.getId());
-      console.log('Name: ' + profile.getName());
-      console.log('Image URL: ' + profile.getImageUrl());
-      console.log('Email: ' + profile.getEmail());
-      
-      // Use NextAuth to handle the Google sign-in
-      handleGoogleSignIn();
-    };
-  }, []);
 
   /**
    * Handle registration form submission
@@ -74,48 +49,27 @@ export default function RegisterPage() {
     }
 
     try {
-      // Call registration API
-      const response = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          password: formData.password,
-        }),
+      const { error } = await authClient.signUp.email({
+        name: formData.name.trim(),
+        email: formData.email.toLowerCase().trim(),
+        password: formData.password,
       });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Registration failed');
+      if (error) {
+        toast({
+          title: 'Registration Failed',
+          description: error.message || 'An error occurred during registration',
+          variant: 'destructive',
+        });
+        return;
       }
 
-      // Show success message
       toast({
         title: 'Success!',
-        description: 'Account created successfully. Signing you in...',
+        description: 'Account created successfully.',
       });
-
-      // Automatically sign in after registration
-      const signInResult = await signIn('credentials', {
-        email: formData.email,
-        password: formData.password,
-        redirect: false,
-      });
-
-      if (signInResult?.error) {
-        toast({
-          title: 'Registration Successful',
-          description: 'Please sign in with your credentials',
-        });
-        router.push('/auth/login');
-      } else {
-        router.push('/manual');
-        router.refresh();
-      }
+      router.push('/manual');
+      router.refresh();
     } catch (error: any) {
       toast({
         title: 'Registration Failed',
@@ -133,7 +87,7 @@ export default function RegisterPage() {
   const handleGoogleSignIn = async () => {
     setIsGoogleLoading(true);
     try {
-      await signIn('google', { callbackUrl: '/manual' });
+      await authClient.signIn.social({ provider: 'google', callbackURL: '/manual' });
     } catch (error) {
       toast({
         title: 'Error',
@@ -146,13 +100,6 @@ export default function RegisterPage() {
 
   return (
     <>
-      <Head>
-        <meta name="google-signin-client_id" content="631940320855-jbjafineev47a9le5di48ilggo1l5j6s.apps.googleusercontent.com" />
-      </Head>
-      <Script
-        src="https://apis.google.com/js/platform.js"
-        strategy="afterInteractive"
-      />
       <div className="flex min-h-screen items-center justify-center bg-background p-4">
         <div className="absolute top-4 right-4">
           <ThemeToggle />

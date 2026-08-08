@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Play, RotateCcw, Check, Trophy, ArrowLeft, Grid3x3 } from "lucide-react";
 import Link from "next/link";
-import { useSession } from "next-auth/react";
+import { useSession } from '@/hooks/use-session';
 
 // Color palette based on the uploaded image
 const COLORS = [
@@ -249,7 +249,7 @@ export default function PuzzleBloxGame() {
 
   // Handle cell click during recreation
   const handleCellClick = (row: number, col: number) => {
-    if (gameState.phase !== "recreate") return;
+    if (gameState.phase !== "recreate") {return;}
 
     setGameState((prev) => {
       const newPattern = prev.playerPattern.map((r) => [...r]);

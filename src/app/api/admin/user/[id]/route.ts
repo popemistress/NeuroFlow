@@ -1,9 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { isAdmin } from '@/lib/admin-auth';
 import { getDatabase } from '@/lib/mongodb';
 import { IUser, USERS_COLLECTION } from '@/models/User';
 import { ObjectId } from 'mongodb';
 import bcrypt from 'bcryptjs';
+import { parseBody } from '@/lib/api-validation';
+
+const UpdateUserSchema = z.object({
+  role: z.enum(['user', 'admin']).optional(),
+  name: z.string().min(2).max(100).optional(),
+  email: z.string().email().max(320).optional(),
+  password: z.string().min(8).max(200).optional(),
+  credits: z
+    .object({
+      freeCredits: z.number().min(0).max(1_000_000).optional(),
+      paidCredits: z.number().min(0).max(1_000_000).optional(),
+    })
+    .optional(),
+});
 
 /**
  * GET /api/admin/user/[id]
@@ -11,7 +26,7 @@ import bcrypt from 'bcryptjs';
  */
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // Check if user is admin
@@ -23,7 +38,7 @@ export async function GET(
       );
     }
 
-    const { id } = params;
+    const { id } = await params;
 
     if (!ObjectId.isValid(id)) {
       return NextResponse.json(
@@ -84,7 +99,7 @@ export async function GET(
  */
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // Check if user is admin
@@ -96,7 +111,7 @@ export async function PATCH(
       );
     }
 
-    const { id } = params;
+    const { id } = await params;
 
     if (!ObjectId.isValid(id)) {
       return NextResponse.json(
@@ -105,44 +120,42 @@ export async function PATCH(
       );
     }
 
-    const body = await request.json();
-    const { role, credits, name, email, password } = body;
+    const parsed = await parseBody(request, UpdateUserSchema);
+    if ('response' in parsed) {return parsed.response;}
+    const { role, credits, name, email, password } = parsed.data;
 
-    const updateFields: any = {
+    const updateFields: Record<string, unknown> = {
       updatedAt: new Date(),
     };
 
-    // Update role
-    if (role && ['user', 'admin'].includes(role)) {
+    if (role) {
       updateFields.role = role;
     }
 
-    // Update name
-    if (name && typeof name === 'string' && name.trim().length >= 2) {
+    if (name) {
       updateFields.name = name.trim();
     }
 
-    // Update email
-    if (email && typeof email === 'string' && email.includes('@')) {
+    if (email) {
       // Check if email is already in use by another user
       const db = await getDatabase();
       const existingUser = await db.collection<IUser>(USERS_COLLECTION).findOne({
         email: email.toLowerCase(),
         _id: { $ne: new ObjectId(id) }
       });
-      
+
       if (existingUser) {
         return NextResponse.json(
           { error: 'Email is already in use by another user' },
           { status: 400 }
         );
       }
-      
+
       updateFields.email = email.toLowerCase();
     }
 
     // Update password (only for credentials provider)
-    if (password && typeof password === 'string' && password.length >= 8) {
+    if (password) {
       const hashedPassword = await bcrypt.hash(password, 12); // Match cost factor used in auth.ts
       updateFields.password = hashedPassword;
     }
@@ -189,7 +202,7 @@ export async function PATCH(
  */
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
     // Check if user is admin
@@ -201,7 +214,7 @@ export async function DELETE(
       );
     }
 
-    const { id } = params;
+    const { id } = await params;
 
     if (!ObjectId.isValid(id)) {
       return NextResponse.json(

@@ -15,7 +15,7 @@ export default function RankDisplay({ rank, compact = false, showProgress = true
   const displayName = getRankDisplayName(rank);
   const progress = getProgressToNextRank(rank);
 
-  if (!tier) return null;
+  if (!tier) {return null;}
 
   if (compact) {
     return (

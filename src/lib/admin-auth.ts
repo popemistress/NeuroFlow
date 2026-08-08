@@ -1,5 +1,4 @@
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/app/api/auth/[...nextauth]/route';
+import { getServerSessionSafe } from './get-session';
 import { getDatabase } from './mongodb';
 import { IUser, USERS_COLLECTION } from '@/models/User';
 import { ObjectId } from 'mongodb';
@@ -14,8 +13,8 @@ import { ObjectId } from 'mongodb';
  */
 export async function isAdmin(): Promise<boolean> {
   try {
-    const session = await getServerSession(authOptions);
-    
+    const session = await getServerSessionSafe();
+
     if (!session?.user?.email) {
       return false;
     }
@@ -37,8 +36,8 @@ export async function isAdmin(): Promise<boolean> {
  */
 export async function getAdminUser() {
   try {
-    const session = await getServerSession(authOptions);
-    
+    const session = await getServerSessionSafe();
+
     if (!session?.user?.email) {
       return null;
     }

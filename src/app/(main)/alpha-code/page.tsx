@@ -15,6 +15,8 @@ import {
   DialogContent,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Printer } from 'lucide-react';
 
 const numberCodes = [
   { number: '1', letters: 'N' },
@@ -189,6 +191,11 @@ export default function AlphaCodePage() {
       <Header title="Alpha Codes" />
       <main className="flex-1 p-4 md:p-8">
         <div className="max-w-4xl mx-auto space-y-8">
+          <div className="flex justify-end print:hidden">
+            <Button variant="outline" onClick={() => window.print()}>
+              <Printer className="h-4 w-4 mr-2" /> Print Reference Card
+            </Button>
+          </div>
           <Card className="shadow-2xl">
             <CardHeader>
               <CardTitle className='font-headline'>The Alpha Code</CardTitle>
@@ -196,6 +203,9 @@ export default function AlphaCodePage() {
             <CardContent className="space-y-4">
               <p className="text-muted-foreground">
                 Each cipher from 0 to 9 has corresponding consonant letters from the English alphabet. In the “NeuroFlow” system, the following alpha code is used and you will have to learn it by heart:
+              </p>
+              <p className="text-sm text-muted-foreground italic">
+                Note: this is NeuroFlow's own consonant-code variant, not the classic "Major System" used by competitive mnemonists — the two share the same idea (digits map to consonant sounds) but use different letter groupings.
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
                 {numberCodes.map((code) => (

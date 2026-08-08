@@ -1,137 +1,71 @@
+import { betterAuth } from 'better-auth';
+import { mongodbAdapter } from 'better-auth/adapters/mongodb';
+import { admin } from 'better-auth/plugins/admin';
+import { nextCookies } from 'better-auth/next-js';
 import bcrypt from 'bcryptjs';
-import { getDatabase } from './mongodb';
-import { IUser, USERS_COLLECTION } from '@/models/User';
+import { db } from './mongodb';
+import { sendMail } from './email';
+import { trackEvent } from './analytics';
 
 /**
- * Hash a password using bcrypt
- * @param password - Plain text password
- * @returns Hashed password
+ * Password hash/verify overrides so accounts migrated from the old
+ * NextAuth + bcrypt setup keep working without a forced reset.
  */
-export async function hashPassword(password: string): Promise<string> {
-  const saltRounds = 12; // Higher = more secure but slower
-  return bcrypt.hash(password, saltRounds);
+async function hash(password: string): Promise<string> {
+  return bcrypt.hash(password, 12);
 }
 
-/**
- * Verify a password against a hash
- * @param password - Plain text password
- * @param hashedPassword - Hashed password from database
- * @returns True if password matches
- */
-export async function verifyPassword(
-  password: string,
-  hashedPassword: string
-): Promise<boolean> {
-  return bcrypt.compare(password, hashedPassword);
+async function verify({ hash, password }: { hash: string; password: string }): Promise<boolean> {
+  return bcrypt.compare(password, hash);
 }
 
-/**
- * Validate password strength
- * @param password - Password to validate
- * @returns Object with isValid boolean and error message if invalid
- */
-export function validatePassword(password: string): {
-  isValid: boolean;
-  error?: string;
-} {
-  if (password.length < 8) {
-    return { isValid: false, error: 'Password must be at least 8 characters long' };
-  }
-  
-  if (!/[A-Z]/.test(password)) {
-    return { isValid: false, error: 'Password must contain at least one uppercase letter' };
-  }
-  
-  if (!/[a-z]/.test(password)) {
-    return { isValid: false, error: 'Password must contain at least one lowercase letter' };
-  }
-  
-  if (!/[0-9]/.test(password)) {
-    return { isValid: false, error: 'Password must contain at least one number' };
-  }
-  
-  return { isValid: true };
-}
-
-/**
- * Validate email format
- * @param email - Email to validate
- * @returns True if email is valid
- */
-export function validateEmail(email: string): boolean {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
-}
-
-/**
- * Find user by email
- * @param email - User email
- * @returns User object or null
- */
-export async function findUserByEmail(email: string): Promise<IUser | null> {
-  const db = await getDatabase();
-  const user = await db.collection<IUser>(USERS_COLLECTION).findOne({ 
-    email: email.toLowerCase() 
-  });
-  return user;
-}
-
-/**
- * Find user by Google ID
- * @param googleId - Google OAuth ID
- * @returns User object or null
- */
-export async function findUserByGoogleId(googleId: string): Promise<IUser | null> {
-  const db = await getDatabase();
-  const user = await db.collection<IUser>(USERS_COLLECTION).findOne({ googleId });
-  return user;
-}
-
-/**
- * Create a new user
- * @param userData - User data
- * @returns Created user object
- */
-export async function createUser(userData: Omit<IUser, '_id' | 'createdAt' | 'updatedAt'>): Promise<IUser> {
-  const db = await getDatabase();
-  
-  const newUser: Omit<IUser, '_id'> = {
-    ...userData,
-    email: userData.email.toLowerCase(),
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  };
-  
-  const result = await db.collection<IUser>(USERS_COLLECTION).insertOne(newUser as any);
-  
-  return {
-    ...newUser,
-    _id: result.insertedId,
-  } as IUser;
-}
-
-/**
- * Update user data
- * @param email - User email
- * @param updateData - Data to update
- * @returns Updated user or null
- */
-export async function updateUser(
-  email: string,
-  updateData: Partial<IUser>
-): Promise<IUser | null> {
-  const db = await getDatabase();
-  
-  const result = await db.collection<IUser>(USERS_COLLECTION).findOneAndUpdate(
-    { email: email.toLowerCase() },
-    { 
-      $set: { 
-        ...updateData, 
-        updatedAt: new Date() 
-      } 
+export const auth = betterAuth({
+  // usePlural matches this app's existing `users` collection naming
+  // (Better Auth defaults to singular `user`/`session`/`account` collections).
+  database: mongodbAdapter(db, { usePlural: true }),
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+    password: { hash, verify },
+    requireEmailVerification: false,
+    sendResetPassword: async ({ user, url }) => {
+      await sendMail(
+        user.email,
+        'Reset your NeuroFlow password',
+        `<p>Click the link below to reset your password:</p><p><a href="${url}">${url}</a></p><p>If you didn't request this, you can ignore this email.</p>`
+      );
     },
-    { returnDocument: 'after' }
-  );
-  
-  return result || null;
-}
+  },
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    sendVerificationEmail: async ({ user, url }) => {
+      await sendMail(
+        user.email,
+        'Verify your NeuroFlow email',
+        `<p>Click the link below to verify your email address:</p><p><a href="${url}">${url}</a></p>`
+      );
+    },
+  },
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID as string,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+    },
+  },
+  session: {
+    expiresIn: 30 * 24 * 60 * 60, // 30 days
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        async after(user) {
+          trackEvent('user_registered', {}, user.email);
+        },
+      },
+    },
+  },
+  plugins: [admin(), nextCookies()],
+});
+
+export type Session = typeof auth.$Infer.Session;

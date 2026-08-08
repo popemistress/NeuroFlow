@@ -246,7 +246,7 @@ function placeMaxDistanceBalls(gridSize: number): { startBall: Position; endBall
  * More changes = more complex, winding path
  */
 function countDirectionChanges(path: Position[]): number {
-  if (path.length < 2) return 0;
+  if (path.length < 2) {return 0;}
   
   let changes = 0;
   let prevDirection: string | null = null;
@@ -257,11 +257,11 @@ function countDirectionChanges(path: Position[]): number {
     
     // Determine direction (up, down, left, right)
     let currentDirection: string;
-    if (rowDiff === -1) currentDirection = 'up';
-    else if (rowDiff === 1) currentDirection = 'down';
-    else if (colDiff === -1) currentDirection = 'left';
-    else if (colDiff === 1) currentDirection = 'right';
-    else continue; // Skip if no movement
+    if (rowDiff === -1) {currentDirection = 'up';}
+    else if (rowDiff === 1) {currentDirection = 'down';}
+    else if (colDiff === -1) {currentDirection = 'left';}
+    else if (colDiff === 1) {currentDirection = 'right';}
+    else {continue;} // Skip if no movement
     
     if (prevDirection !== null && currentDirection !== prevDirection) {
       changes++;
@@ -278,7 +278,7 @@ function countDirectionChanges(path: Position[]): number {
  * Lower is better - forces more turns
  */
 function getMaxConsecutiveMoves(path: Position[]): number {
-  if (path.length < 2) return 0;
+  if (path.length < 2) {return 0;}
   
   let maxConsecutive = 1;
   let currentConsecutive = 1;
@@ -290,11 +290,11 @@ function getMaxConsecutiveMoves(path: Position[]): number {
     
     // Determine direction
     let currentDirection: string;
-    if (rowDiff === -1) currentDirection = 'up';
-    else if (rowDiff === 1) currentDirection = 'down';
-    else if (colDiff === -1) currentDirection = 'left';
-    else if (colDiff === 1) currentDirection = 'right';
-    else continue;
+    if (rowDiff === -1) {currentDirection = 'up';}
+    else if (rowDiff === 1) {currentDirection = 'down';}
+    else if (colDiff === -1) {currentDirection = 'left';}
+    else if (colDiff === 1) {currentDirection = 'right';}
+    else {continue;}
     
     if (prevDirection === currentDirection) {
       currentConsecutive++;
@@ -316,7 +316,7 @@ function getMaxConsecutiveMoves(path: Position[]): number {
 function getChainLength(cell: Position, obstacles: Position[], visited: Set<string> = new Set()): number {
   const key = `${cell.row},${cell.col}`;
   
-  if (visited.has(key)) return 0;
+  if (visited.has(key)) {return 0;}
   visited.add(key);
   
   let maxChain = 1;
@@ -399,7 +399,7 @@ function generateObstaclesWithPath(
   
   // Try to place obstacles - test path every 3 obstacles for performance
   for (const cell of allCells) {
-    if (obstacles.length >= obstacleCount) break;
+    if (obstacles.length >= obstacleCount) {break;}
     
     const key = `${cell.row},${cell.col}`;
     
@@ -700,9 +700,9 @@ export function calculateScore(
 export function calculateStars(timeRemaining: number, maxTime: number, mistakes: number): number {
   const timePercent = timeRemaining / maxTime;
   
-  if (mistakes === 0 && timePercent > 0.7) return 3;
-  if (mistakes === 0 && timePercent > 0.4) return 2;
-  if (mistakes <= 1 && timePercent > 0.5) return 2;
+  if (mistakes === 0 && timePercent > 0.7) {return 3;}
+  if (mistakes === 0 && timePercent > 0.4) {return 2;}
+  if (mistakes <= 1 && timePercent > 0.5) {return 2;}
   return 1;
 }
 
@@ -777,13 +777,13 @@ export function getNextLevelConfig(
 export function checkBadges(gameState: GameState): string[] {
   const badges: string[] = [];
 
-  if (gameState.level >= 5) badges.push('Pathfinder');
-  if (gameState.level >= 10) badges.push('Memory Master');
-  if (gameState.level >= 15) badges.push('Grid Legend');
-  if (gameState.streak >= 5) badges.push('Hot Streak');
-  if (gameState.streak >= 10) badges.push('Unstoppable');
-  if (gameState.score >= 1000) badges.push('High Scorer');
-  if (gameState.score >= 5000) badges.push('Elite Player');
+  if (gameState.level >= 5) {badges.push('Pathfinder');}
+  if (gameState.level >= 10) {badges.push('Memory Master');}
+  if (gameState.level >= 15) {badges.push('Grid Legend');}
+  if (gameState.streak >= 5) {badges.push('Hot Streak');}
+  if (gameState.streak >= 10) {badges.push('Unstoppable');}
+  if (gameState.score >= 1000) {badges.push('High Scorer');}
+  if (gameState.score >= 5000) {badges.push('Elite Player');}
 
   return badges;
 }

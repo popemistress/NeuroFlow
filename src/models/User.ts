@@ -52,22 +52,6 @@ export interface IUser {
 }
 
 /**
- * User Schema Validation
- * Defines the structure and constraints for user documents
- */
-export const UserSchema = {
-  name: { type: 'string', required: true, minLength: 2, maxLength: 100 },
-  email: { type: 'string', required: true, unique: true, lowercase: true },
-  password: { type: 'string', minLength: 8 }, // Required only for credentials provider
-  image: { type: 'string' },
-  provider: { type: 'string', enum: ['credentials', 'google'], required: true },
-  googleId: { type: 'string', unique: true, sparse: true },
-  emailVerified: { type: 'date' },
-  createdAt: { type: 'date', default: () => new Date() },
-  updatedAt: { type: 'date', default: () => new Date() },
-};
-
-/**
  * Collection name in MongoDB
  */
 export const USERS_COLLECTION = 'users';

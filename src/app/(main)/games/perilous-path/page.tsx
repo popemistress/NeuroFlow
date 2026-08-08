@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useSession } from 'next-auth/react';
+import { useSession } from '@/hooks/use-session';
 import { useRouter } from 'next/navigation';
 import confetti from 'canvas-confetti';
 import {
@@ -73,7 +73,7 @@ export default function PerilousPathGame() {
 
   // Sound effects
   const playSound = useCallback((type: 'draw' | 'success' | 'fail' | 'complete') => {
-    if (!soundEnabled) return;
+    if (!soundEnabled) {return;}
     
     let audioFile = '';
     
@@ -101,7 +101,7 @@ export default function PerilousPathGame() {
 
   // Fetch user's best score and leaderboard
   const fetchUserStats = useCallback(async () => {
-    if (!session?.user) return;
+    if (!session?.user) {return;}
     
     try {
       const [statsRes, leaderboardRes] = await Promise.all([
@@ -150,7 +150,7 @@ export default function PerilousPathGame() {
 
   // Load saved progress
   const loadProgress = async () => {
-    if (!session?.user) return;
+    if (!session?.user) {return;}
     
     try {
       const response = await fetch('/api/games/progress?game=perilous-path');
@@ -181,7 +181,7 @@ export default function PerilousPathGame() {
     }
     
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
+      if (timerRef.current) {clearTimeout(timerRef.current);}
     };
   }, [gamePhase, timeRemaining, isPaused]);
 
@@ -223,7 +223,7 @@ export default function PerilousPathGame() {
 
   // Handle mouse down on tile
   const handleTileMouseDown = (position: Position) => {
-    if (gamePhase !== 'playing' || !gameSetup) return;
+    if (gamePhase !== 'playing' || !gameSetup) {return;}
     
     if (position.row === gameSetup.startBall.row && position.col === gameSetup.startBall.col) {
       setIsDrawing(true);
@@ -234,7 +234,7 @@ export default function PerilousPathGame() {
 
   // Handle mouse enter on tile
   const handleTileMouseEnter = (position: Position) => {
-    if (!isDrawing || gamePhase !== 'playing' || !gameSetup) return;
+    if (!isDrawing || gamePhase !== 'playing' || !gameSetup) {return;}
     
     if (userPath.length > 0) {
       const lastPos = userPath[userPath.length - 1];
@@ -283,7 +283,7 @@ export default function PerilousPathGame() {
 
   // Validate and finish round
   const validateAndFinish = (path: Position[]) => {
-    if (!gameSetup) return;
+    if (!gameSetup) {return;}
     
     const validation = validateUserPath(
       path,
@@ -301,7 +301,7 @@ export default function PerilousPathGame() {
 
   // Handle success
   const handleSuccess = async (path: Position[]) => {
-    if (!gameSetup) return;
+    if (!gameSetup) {return;}
     
     playSound('complete');
     setGamePhase('success');
@@ -426,7 +426,7 @@ export default function PerilousPathGame() {
 
   // Reset all progress
   const handleResetProgress = async () => {
-    if (!session?.user) return;
+    if (!session?.user) {return;}
     
     try {
       await fetch('/api/games/session?gameId=perilous-path', {

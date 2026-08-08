@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, RotateCcw, Trophy, Zap, Target, Eye, TrendingUp, Award } from 'lucide-react';
 import Link from 'next/link';
-import { useSession } from 'next-auth/react';
+import { useSession } from '@/hooks/use-session';
 import TetrisShape from '@/components/games/TetrisShape';
 import { logger } from '@/lib/logger';
 import {
@@ -117,7 +117,7 @@ export default function MemoryMatchShiftPage() {
     }
 
     return () => {
-      if (gameTimerRef.current) clearTimeout(gameTimerRef.current);
+      if (gameTimerRef.current) {clearTimeout(gameTimerRef.current);}
     };
   }, [isGameActive, timeRemaining]);
 
@@ -155,7 +155,7 @@ export default function MemoryMatchShiftPage() {
 
   // Handle answer selection
   const handleAnswer = (answer: MatchType) => {
-    if (phase !== 'answer') return;
+    if (phase !== 'answer') {return;}
     
     setSelectedAnswer(answer);
     const correct = answer === correctAnswer;
@@ -276,7 +276,7 @@ export default function MemoryMatchShiftPage() {
 
   // Restart game
   const restartGame = () => {
-    if (phaseTimerRef.current) clearTimeout(phaseTimerRef.current);
+    if (phaseTimerRef.current) {clearTimeout(phaseTimerRef.current);}
     startGame();
   };
 
@@ -290,7 +290,7 @@ export default function MemoryMatchShiftPage() {
   // Cleanup timers
   useEffect(() => {
     return () => {
-      if (phaseTimerRef.current) clearTimeout(phaseTimerRef.current);
+      if (phaseTimerRef.current) {clearTimeout(phaseTimerRef.current);}
     };
   }, []);
 

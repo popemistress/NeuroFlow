@@ -1,8 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getDatabase } from '@/lib/mongodb';
+import { isAdmin } from '@/lib/admin-auth';
 
 export async function GET() {
   try {
+    if (!(await isAdmin())) {
+      return NextResponse.json({ error: 'Unauthorized. Admin access required.' }, { status: 403 });
+    }
+
     const db = await getDatabase();
     
     // Test the connection by getting server info

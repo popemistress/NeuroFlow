@@ -1,136 +1,85 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getRank, calculatePercentile, type RankName } from '@/lib/rankingSystem';
+import { z } from 'zod';
+import { getServerSessionSafe } from '@/lib/get-session';
+import { getDatabase } from '@/lib/mongodb';
+import { recordBestScoreAndRank } from '@/lib/game-stats';
+import { parseBody } from '@/lib/api-validation';
 
-// This endpoint handles score submission and leaderboard for Memory Match Shift
-// In a production environment, this would connect to MongoDB
+const GAME_ID = 'memory-match-shift';
 
-interface ScoreSubmission {
-  score: number;
-  level: number;
-  correctAnswers: number;
-  streak: number;
-  playerName?: string;
-}
-
-interface PlayerData extends ScoreSubmission {
-  id: string;
-  timestamp: number;
-  rank: RankName;
-  longestStreak: number;
-}
-
-// In-memory storage (replace with MongoDB in production)
-let playerData: PlayerData[] = [];
+const ScoreSubmissionSchema = z.object({
+  score: z.number().int().min(0).max(1_000_000),
+  level: z.number().int().min(0).max(1000),
+  correctAnswers: z.number().int().min(0).max(100_000),
+  streak: z.number().int().min(0).max(100_000),
+});
 
 export async function POST(request: NextRequest) {
   try {
-    const body: ScoreSubmission = await request.json();
-    
-    // Validate submission
-    if (typeof body.score !== 'number' || typeof body.level !== 'number' || typeof body.streak !== 'number') {
-      return NextResponse.json(
-        { error: 'Invalid score submission' },
-        { status: 400 }
-      );
+    const session = await getServerSessionSafe();
+    if (!session?.user?.email) {
+      return NextResponse.json({ error: 'Unauthorized - Please log in to submit a score' }, { status: 401 });
     }
-    
-    const playerId = body.playerName || 'Anonymous';
-    const rank = getRank(body.score);
-    
-    // Find existing player or create new entry
-    const existingPlayerIndex = playerData.findIndex(p => p.playerName === playerId);
-    
-    if (existingPlayerIndex >= 0) {
-      // Update existing player - only update if new score is better
-      const existing = playerData[existingPlayerIndex];
-      const newBestScore = Math.max(existing.score, body.score);
-      const newRank = getRank(newBestScore);
-      
-      playerData[existingPlayerIndex] = {
-        ...existing,
-        score: newBestScore,
-        level: body.score > existing.score ? body.level : existing.level,
-        correctAnswers: body.score > existing.score ? body.correctAnswers : existing.correctAnswers,
-        streak: body.streak, // Current game streak
-        timestamp: Date.now(),
-        rank: newRank,
-        longestStreak: Math.max(existing.longestStreak, body.streak),
-        playerName: body.playerName || existing.playerName,
-      };
-    } else {
-      // New player
-      playerData.push({
-        ...body,
-        id: Math.random().toString(36).substring(7),
-        timestamp: Date.now(),
-        rank,
+
+    const parsed = await parseBody(request, ScoreSubmissionSchema);
+    if ('response' in parsed) {return parsed.response;}
+    const body = parsed.data;
+
+    const db = await getDatabase();
+    const { bestScore, rank, percentile, globalRank, totalPlayers } = await recordBestScoreAndRank(db, {
+      userId: session.user.email,
+      userEmail: session.user.email,
+      userName: session.user.name || 'Anonymous Player',
+      gameId: GAME_ID,
+      score: body.score,
+      extra: {
+        level: body.level,
+        correctAnswers: body.correctAnswers,
         longestStreak: body.streak,
-      });
-    }
-    
-    // Calculate percentile for this player's streak at their rank
-    const playersAtSameRank = playerData.filter(p => p.rank === rank);
-    const streaksAtRank = playersAtSameRank.map(p => p.longestStreak);
-    const currentPlayer = playerData.find(p => p.playerName === playerId)!;
-    const percentile = calculatePercentile(currentPlayer.longestStreak, streaksAtRank);
-    
-    // Get global rank
-    const sortedByScore = [...playerData].sort((a, b) => b.score - a.score);
-    const globalRank = sortedByScore.findIndex(p => p.playerName === playerId) + 1;
-    
+      },
+    });
+
     return NextResponse.json({
       success: true,
       globalRank,
-      totalPlayers: playerData.length,
+      totalPlayers,
       rank,
-      longestStreak: currentPlayer.longestStreak,
+      bestScore,
+      longestStreak: body.streak,
       percentile,
-      streakImprovement: body.streak > (currentPlayer.longestStreak - body.streak),
     });
   } catch (error) {
     console.error('Error submitting score:', error);
-    return NextResponse.json(
-      { error: 'Failed to submit score' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to submit score' }, { status: 500 });
   }
 }
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const limit = parseInt(searchParams.get('limit') || '10');
-    const rankFilter = searchParams.get('rank') as RankName | null;
-    
-    // Filter by rank if specified
-    let filteredData = rankFilter 
-      ? playerData.filter(p => p.rank === rankFilter)
-      : playerData;
-    
-    // Sort by score
-    const sortedByScore = [...filteredData].sort((a, b) => b.score - a.score);
-    
-    // Return top scores
-    const topScores = sortedByScore.slice(0, limit).map((entry, index) => ({
-      rank: index + 1,
-      score: entry.score,
-      level: entry.level,
-      correctAnswers: entry.correctAnswers,
-      streak: entry.streak,
-      longestStreak: entry.longestStreak,
-      playerName: entry.playerName || 'Anonymous',
-      playerRank: entry.rank,
-    }));
-    
+    const limit = Math.min(parseInt(searchParams.get('limit') || '10', 10) || 10, 100);
+
+    const db = await getDatabase();
+    const topScores = await db
+      .collection('gameUserStats')
+      .find({ gameId: GAME_ID })
+      .sort({ bestScore: -1 })
+      .limit(limit)
+      .toArray();
+
     return NextResponse.json({
-      leaderboard: topScores,
-      totalPlayers: filteredData.length,
+      leaderboard: topScores.map((entry, index) => ({
+        rank: index + 1,
+        score: entry.bestScore,
+        level: entry.level,
+        correctAnswers: entry.correctAnswers,
+        longestStreak: entry.longestStreak,
+        playerName: entry.userName || 'Anonymous',
+      })),
+      totalPlayers: topScores.length,
     });
   } catch (error) {
     console.error('Error fetching leaderboard:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch leaderboard' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch leaderboard' }, { status: 500 });
   }
 }

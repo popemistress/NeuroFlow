@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Trophy, Zap } from 'lucide-react';
 import Link from 'next/link';
-import { useSession } from 'next-auth/react';
+import { useSession } from '@/hooks/use-session';
 
 type GamePhase = 'start' | 'playing' | 'feedback' | 'results';
 
@@ -190,7 +190,7 @@ export default function RefocusGame() {
 
   // Handle answer
   const handleAnswer = useCallback((answer: boolean) => {
-    if (gameState.phase !== 'playing') return;
+    if (gameState.phase !== 'playing') {return;}
 
     const reactionTime = Date.now() - gameState.roundStartTime;
     const correctAnswer = gameState.currentRule.check(
@@ -224,7 +224,7 @@ export default function RefocusGame() {
 
   // Game timer
   useEffect(() => {
-    if (gameState.phase !== 'playing') return;
+    if (gameState.phase !== 'playing') {return;}
 
     const interval = setInterval(() => {
       setGameState((prev) => {
@@ -242,7 +242,7 @@ export default function RefocusGame() {
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
-      if (gameState.phase !== 'playing') return;
+      if (gameState.phase !== 'playing') {return;}
       
       if (e.key === 'ArrowLeft') {
         handleAnswer(false);

@@ -19,17 +19,17 @@ import { Pencil, LayoutGrid, PlusCircle, Trash2 } from 'lucide-react';
 import { Textarea } from './ui/textarea';
 import { Separator } from './ui/separator';
 
-type CreatePalaceDialogProps = {
-  isOpen: boolean;
-  onOpenChange: (isOpen: boolean) => void;
-  onCreatePalace: (palaceData: { name: string; description: string; stations: number; type: string }) => void;
-};
-
-type CustomStation = {
+export type CustomStation = {
     title: string;
     description: string;
     anchorIdea: string;
 }
+
+type CreatePalaceDialogProps = {
+  isOpen: boolean;
+  onOpenChange: (isOpen: boolean) => void;
+  onCreatePalace: (palaceData: { name: string; stations: CustomStation[]; type: string }) => void;
+};
 
 export function CreatePalaceDialog({
   isOpen,
@@ -64,11 +64,9 @@ export function CreatePalaceDialog({
   
   const handleTemplateCreate = () => {
     if (selectedTemplate) {
-        const fullDescription = selectedTemplate.stations.map(s => `${s.title}\n\n${s.description}\n\nAnchor Idea: ${s.anchorIdea}`).join('\n\n\n');
         onCreatePalace({
             name: palaceName,
-            description: fullDescription,
-            stations: selectedTemplate.stations.length,
+            stations: selectedTemplate.stations,
             type: selectedTemplate.type
         });
         resetAndClose();
@@ -76,11 +74,9 @@ export function CreatePalaceDialog({
   }
 
   const handleCustomCreate = () => {
-      const fullDescription = customStations.map(s => `${s.title}\n\n${s.description}\n\nAnchor Idea: ${s.anchorIdea}`).join('\n\n\n');
       onCreatePalace({
           name: palaceName,
-          description: fullDescription,
-          stations: customStations.length,
+          stations: customStations,
           type: 'Custom'
       });
       resetAndClose();
@@ -176,7 +172,7 @@ export function CreatePalaceDialog({
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4 py-4">
                     {displayTemplates.map((template) => {
                        const Icon = template.icon;
-                       if (!Icon) return null;
+                       if (!Icon) {return null;}
                        return (
                             <Button
                                 key={template.type}

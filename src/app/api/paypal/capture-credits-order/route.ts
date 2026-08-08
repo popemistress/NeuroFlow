@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/app/api/auth/[...nextauth]/route';
+import { getServerSessionSafe } from '@/lib/get-session';
 import paypalClient from '@/lib/paypal';
-import { addPaidCredits } from '@/lib/credits';
+import { addPaidCredits, getUserCredits } from '@/lib/credits';
+import { claimPaymentOrder } from '@/lib/payment-idempotency';
+import { trackEvent, logError } from '@/lib/analytics';
 import paypal from '@paypal/checkout-server-sdk';
 import clientPromise from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
@@ -15,7 +16,7 @@ import { ObjectId } from 'mongodb';
 export async function POST(req: NextRequest) {
   try {
     // Check authentication
-    const session = await getServerSession(authOptions);
+    const session = await getServerSessionSafe();
     if (!session?.user) {
       return NextResponse.json(
         { error: 'Unauthorized. Please sign in.' },
@@ -74,6 +75,32 @@ export async function POST(req: NextRequest) {
     const amount = parseFloat(capture.amount.value);
     const currency = capture.amount.currency_code;
 
+    // Atomically claim this order ID before granting anything — see
+    // capture-order/route.ts for why this must happen before any credit
+    // mutation, not after.
+    const claimed = await claimPaymentOrder(captureData.id, {
+      userId,
+      type: 'credits',
+      amount,
+      currency,
+    });
+
+    if (!claimed) {
+      const existingCredits = await getUserCredits(new ObjectId(userId));
+      return NextResponse.json({
+        success: true,
+        orderId: captureData.id,
+        status: captureData.status,
+        alreadyProcessed: true,
+        credits: {
+          added: 0,
+          freeCredits: existingCredits.freeCredits,
+          paidCredits: existingCredits.paidCredits,
+          totalCredits: existingCredits.freeCredits + existingCredits.paidCredits,
+        },
+      });
+    }
+
     // Add credits to user account
     const userObjectId = new ObjectId(userId);
     const updatedCredits = await addPaidCredits(userObjectId, credits);
@@ -99,6 +126,8 @@ export async function POST(req: NextRequest) {
       }
     );
 
+    trackEvent('purchase_completed', { type: 'credits', credits, amount, currency }, session.user.email);
+
     return NextResponse.json({
       success: true,
       orderId: captureData.id,
@@ -111,9 +140,7 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (error: any) {
-    console.error('Capture credits order error:', error);
-    console.error('Error details:', {
-      message: error?.message,
+    logError('paypal.captureCreditsOrder', error, {
       statusCode: error?.statusCode,
       details: error?.details,
       stack: error?.stack,

@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
+import { useSession } from '@/hooks/use-session';
 import { motion } from 'framer-motion';
 import { Crown, Calendar, CreditCard, Settings, Sparkles, TrendingUp, Users, Zap } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -49,7 +49,7 @@ export default function PremiumDashboardPage() {
   }
 
   const formatDate = (date: Date | undefined) => {
-    if (!date) return 'N/A';
+    if (!date) {return 'N/A';}
     return new Date(date).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
